@@ -290,12 +290,14 @@ const GLOS=[['PIAS','Plan Individual de Ahorro Sistemático. Un seguro de ahorro
 /* ============ estado ============ */
 const KEY='misfinanzas.v1';
 const DEF_CATS={gasto:[['vivienda','Vivienda'],['suministros','Suministros'],['alimentacion','Alimentación'],['transporte','Transporte'],['ocio','Ocio'],['aprendizaje','Aprendizaje'],['salud','Salud y deporte'],['suscripciones','Suscripciones'],['seguros','Seguros'],['ropa','Ropa'],['regalos','Regalos'],['otrosg','Otros gastos']],ingreso:[['nomina','Nómina'],['comisiones','Comisiones'],['extras','Extras'],['otrosi','Otros ingresos']]};
-const SYN={vivienda:'alquiler|hipoteca|comunidad|piso|casa|ibi',suministros:'luz|agua|gas|internet|fibra|movil|telefono|electricidad|factura',alimentacion:'super|supermercado|mercadona|lidl|carrefour|aldi|compra|comida|fruteria|panaderia|alimentacion',transporte:'gasolina|gasoil|diesel|combustible|bus|autobus|metro|tranvia|taxi|uber|cabify|parking|aparcamiento|tren|renfe|peaje|itv|taller|coche',ocio:'ocio|cine|cena|cenar|restaurante|bar|copa|cerveza|cafe|concierto|fiesta|viaje|vacaciones|entrada|teatro|juego|salida',aprendizaje:'curso|libro|formacion|master|academia|clase|universidad|matricula|aprendizaje|udemy|apuntes',salud:'farmacia|medico|dentista|fisio|fisioterapeuta|gimnasio|gym|deporte|salud|optica|psicologo',suscripciones:'netflix|spotify|hbo|max|disney|prime|suscripcion|icloud|youtube|chatgpt|claude|app',seguros:'seguro|poliza',ropa:'ropa|zapatilla|zapato|camiseta|pantalon|zara|chaqueta',regalos:'regalo|cumpleanos|boda',nomina:'nomina|sueldo|salario|paga',comisiones:'comision',extras:'extra|bizum|venta|vendi|devolucion|premio'};
-const blank=()=>({v:1,demo:false,onboarded:false,profile:'particular',seen:{m:[],y:[]},name:'',advisorMode:false,adv:{name:'',org:'',phone:'',email:''},cats:{gasto:DEF_CATS.gasto.map(([id,n])=>({id,n})),ingreso:DEF_CATS.ingreso.map(([id,n])=>({id,n}))},movs:[],pots:[],plan:null,clients:[],lastBackup:null});
+const SYN={vivienda:'alquiler|hipoteca|comunidad|piso|casa|ibi',suministros:'luz|agua|gas|internet|fibra|movil|telefono|electricidad|factura',alimentacion:'super|supermercado|mercadona|lidl|carrefour|aldi|compra|comida|fruteria|panaderia|alimentacion',transporte:'gasolina|gasoil|diesel|combustible|bus|autobus|metro|tranvia|taxi|uber|cabify|parking|aparcamiento|tren|renfe|peaje|itv|taller|coche',ocio:'ocio|cine|cena|cenar|restaurante|bar|copa|cerveza|cafe|concierto|fiesta|viaje|vacaciones|entrada|teatro|juego|salida',aprendizaje:'curso|libro|formacion|master|academia|clase|universidad|matricula|aprendizaje|udemy|apuntes',salud:'farmacia|medico|dentista|fisio|fisioterapeuta|gimnasio|gym|deporte|salud|optica|psicologo',suscripciones:'netflix|spotify|hbo|max|disney|prime|suscripcion|icloud|youtube|chatgpt|claude|app',seguros:'seguro|poliza',ropa:'ropa|zapatilla|zapato|camiseta|pantalon|zara|chaqueta',regalos:'regalo|cumpleanos|boda',nomina:'nomina|sueldo|salario|paga',comisiones:'comision',extras:'extra|bizum|venta|vendi|devolucion|premio',facturas:'factura a|facture|facturado|facturo|emito|emiti|cliente',cuota:'cuota|autonomos|reta|seguridad social',nominas:'nomina|sueldo|salario|seguros sociales',gestoria:'gestoria|asesoria|contable|abogado|notario',material:'material|herramienta|mercancia|proveedor|materia prima',local:'local|oficina|coworking|nave',publicidad:'publicidad|anuncio|marketing|campana|dominio|hosting',vehiculo:'furgoneta|kilometraje|dieta|desplazamiento',segneg:'responsabilidad civil|seguro del negocio|seguro de la empresa',otrosneg:'negocio|empresa'};
+const blank=()=>({v:1,demo:false,onboarded:false,profile:'particular',tax:{iva:21,irpf:'m130',is:'micro'},seen:{m:[],y:[]},name:'',advisorMode:false,adv:{name:'',org:'',phone:'',email:''},cats:{gasto:DEF_CATS.gasto.map(([id,n])=>({id,n})),ingreso:DEF_CATS.ingreso.map(([id,n])=>({id,n}))},movs:[],pots:[],plan:null,clients:[],lastBackup:null});
+const BIZ={ingreso:[['facturas','Facturas emitidas',null]],gasto:[['cuota','Cuota de autónomos',0,'autonomo'],['nominas','Nóminas y Seguridad Social',0,'empresa'],['gestoria','Gestoría y asesoría',null],['material','Material y compras del negocio',null],['local','Local y oficina',null],['publicidad','Publicidad y marketing',null],['vehiculo','Vehículo y desplazamientos de trabajo',null],['segneg','Seguros del negocio',0],['otrosneg','Otros gastos del negocio',null]]};
+function ensureBizCats(x){if(x.profile==='particular')return;for(const t of ['ingreso','gasto']){const add=[];for(const [id,n,iva,only] of BIZ[t]){if(only&&only!==x.profile)continue;if(!x.cats[t].some(c=>c.id===id))add.push({id,n,biz:true,iva})}x.cats[t]=add.concat(x.cats[t])}}
 let st, storageOK=true, memCopy=null;
 function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){storageOK=false;return memCopy}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));storageOK=true}catch(e){storageOK=false;memCopy=JSON.parse(JSON.stringify(st))}}
-function fix(s){const b=blank(),old=!!s&&!('onboarded' in s);s=Object.assign(b,s||{});if(old)s.onboarded=true;if(!s.seen||!Array.isArray(s.seen.m)||!Array.isArray(s.seen.y))s.seen={m:[],y:[]};if(!['particular','autonomo','empresa'].includes(s.profile))s.profile='particular';s.adv=Object.assign(blank().adv,s.adv||{});if(!s.cats||!s.cats.gasto)s.cats=b.cats;['movs','pots','clients'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});return s}
+function fix(s){const b=blank(),old=!!s&&!('onboarded' in s);s=Object.assign(b,s||{});if(old)s.onboarded=true;if(!s.seen||!Array.isArray(s.seen.m)||!Array.isArray(s.seen.y))s.seen={m:[],y:[]};if(!['particular','autonomo','empresa'].includes(s.profile))s.profile='particular';s.tax=Object.assign({iva:21,irpf:'m130',is:'micro'},s.tax||{});s.adv=Object.assign(blank().adv,s.adv||{});if(!s.cats||!s.cats.gasto)s.cats=b.cats;['movs','pots','clients'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});return s}
 
 function seedDemo(s){
  const t=todayS(),y=+t.slice(0,4),m=+t.slice(5,7)-1;const md=(k,d)=>ymd(y,m+k,d);
@@ -334,7 +336,7 @@ function occ(m,from,to){
 const monthlyEq=m=>{const r=m.rep||{};const n=Math.max(1,r.n|0);if(r.until&&r.until<todayS())return 0;return r.f==='m'?m.amt/n:r.f==='w'?m.amt*52/12/n:r.f==='d'?m.amt*365/12/n:r.f==='y'?m.amt/12/n:0};
 function totals(from,to){
  const td=todayS(),R={ingreso:0,gasto:0,ahorro:0,inversion:0},P={ingreso:0,gasto:0,ahorro:0,inversion:0},cats={};
- for(const m of st.movs)for(const d of occ(m,from,to)){if(d<=td){R[m.type]+=m.amt;if(m.type==='gasto')cats[m.cat]=(cats[m.cat]||0)+m.amt}else P[m.type]+=m.amt}
+ for(const m of st.movs){const a=cashAmt(m);for(const d of occ(m,from,to)){if(d<=td){R[m.type]+=a;if(m.type==='gasto')cats[m.cat]=(cats[m.cat]||0)+a}else P[m.type]+=a}}
  return{R,P,cats};
 }
 function potBal(p){let b=+p.bal||0;const td=todayS();for(const m of st.movs){if(m.pot!==p.id)continue;const from=(m.created||0)>(p.balAt||0)?p.balDate:addDays(p.balDate,1);if(from>td)continue;b+=occ(m,from,td).length*m.amt}return r2(b)}
@@ -366,13 +368,13 @@ function wordsToNum(t){
 const WDN=['lunes','martes','miercoles','jueves','viernes','sabado','domingo'];
 const MESN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const unitF=u=>u[0]==='d'?'d':u[0]==='s'?'w':u[0]==='m'?'m':'y';
-const FILL=new Set('apunta apuntame apuntalo apuntar anota anotame anade anademe pon ponme mete meteme registra guarda guardo un una unos unas gasto gastos gaste gastado ingreso ingresos he ha me han hemos de del en el la los las al a para por y con euros euro eur cobro cobre cobrado cobrar pague pagado pagar pago aportacion aporto ahorro ahorrar ahorrado aparto invierto inversion invertido que se lo mi mis'.split(' '));
+const FILL=new Set('apunta apuntame apuntalo apuntar anota anotame anade anademe pon ponme mete meteme registra guarda guardo un una unos unas gasto gastos gaste gastado ingreso ingresos he ha me han hemos de del en el la los las al a para por y con euros euro eur cobro cobre cobrado cobrar pague pagado pagar pago aportacion aporto ahorro ahorrar ahorrado aparto invierto inversion invertido que se lo mi mis iva mas incluido incluida base imponible factura facturado facture facturo emito emiti'.split(' '));
 function parse(raw){
  raw=String(raw||'').normalize('NFC');
  PAD=[];let t=' '+wordsToNum(normKeep(raw))+' ';raw=' '+raw+' ';const pad=k=>PAD[k-1]===1;
  const used=new Array(raw.length).fill(false);
  const take=re=>{const m=re.exec(t);if(!m)return null;const s=m.index;let e=s+m[0].length;while(e<t.length&&pad(e))e++;for(let k=s;k<e;k++)used[k]=true;t=t.slice(0,s)+' '.repeat(e-s)+t.slice(e);return m};
- const td=todayS(),r={type:null,amt:null,cat:'',pot:'',date:td,rep:{f:'no',n:1,until:''},note:'',found:{}};
+ const td=todayS(),r={type:null,amt:null,cat:'',pot:'',date:td,rep:{f:'no',n:1,until:''},note:'',iva:null,ivaInc:null,found:{}};
  const W='(lunes|martes|miercoles|jueves|viernes|sabado|domingo)';let m;
  const rp=(f,n)=>{r.rep={f,n:n||1,until:''};r.found.rep=true};
  if((m=take(/\b(?:cada|todos los|todas las)\s+(\d{1,3})\s+(dias?|semanas?|mes(?:es)?|anos?)\b/)))rp(unitF(m[2]),+m[1]);
@@ -404,6 +406,11 @@ function parse(raw){
   }
   if(d){r.date=d;r.found.date=true}
  }
+ const incYes=/\b(?:iva\s+incluid[oa]|con\s+(?:el\s+)?iva|incluye\s+(?:el\s+)?iva|ya\s+lleva\s+(?:el\s+)?iva)\b/.test(t),incNo=/(?:\bmas\s+(?:el\s+)?iva\b|\+\s*iva\b|\bsin\s+iva\b|\bantes\s+de\s+iva\b|\bbase(?:\s+imponible)?\b)/.test(t);
+ if((m=take(/\biva\s+(?:del?\s+|al\s+)?(21|10|4|0)\s*(?:%|por\s*ciento)?/))||(m=take(/\b(21|10|4|0)\s*(?:%|por\s*ciento)\s*(?:de\s+)?iva\b/)))r.iva=+m[1];
+ else if(/\bexent[oa]s?\b/.test(t)){take(/\bexent[oa]s?(?:\s+de\s+iva)?\b/);r.iva=0}
+ if(incYes)r.ivaInc=true;else if(incNo)r.ivaInc=false;
+ take(/\b(?:iva\s+incluid[oa]|con\s+(?:el\s+)?iva|incluye\s+(?:el\s+)?iva|ya\s+lleva\s+(?:el\s+)?iva|mas\s+(?:el\s+)?iva|sin\s+iva|antes\s+de\s+iva|base\s+imponible)\b/);take(/\+\s*iva\b/);
  const amtOf=(a,b,c)=>{let v=parseInt(a.replace(/\./g,''),10);if(b)v+=parseFloat('0.'+b);if(c)v+=(+c)/100;return r2(v)};
  if((m=take(/(\d{1,3}(?:\.\d{3})+|\d+)(?:[,.](\d{1,2}))?(?!\d)\s*(?:€|euros?\b|eur\b|pavos\b)(?:\s+(?:con|y)\s+(\d{1,2})\b(?:\s*(?:centimos?|cts?)\b)?)?/)))r.amt=amtOf(m[1],m[2],m[3]);
  else if((m=take(/€\s*(\d+)(?:[,.](\d{1,2}))?(?!\d)/)))r.amt=amtOf(m[1],m[2]);
@@ -412,7 +419,9 @@ function parse(raw){
  const words=p=>normS([p.name,p.ent,p.pid&&prod(p.pid)?prod(p.pid).name:''].join(' ')).split(/[^a-z0-9]+/).filter(w=>w.length>=4&&!['plan','ahorro','cuenta','fondo'].includes(w));
  for(const p of st.pots){const n=normS(p.name).trim();if(n&&t.indexOf(' '+n)>=0){take(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));r.pot=p.id;r.type=p.kind;break}}
  if(!r.type){
-  if(/\b(cobr|ingres|nomina|sueldo|salario|comision|me han pagado|me pagan|me pagaron|recibido|recibi\b|devolucion)/.test(t))r.type='ingreso';
+  const biz=st.profile!=='particular';
+  if(st.profile==='empresa'&&/\bnominas?\b/.test(t))r.type='gasto';
+  else if(/\b(cobr|ingres|nomina|sueldo|salario|comision|me han pagado|me pagan|me pagaron|recibido|recibi\b|devolucion)/.test(t)||(biz&&(/\b(facture|facturado|facturo|emito|emiti|clientes?)\b/.test(t)||/\bfactura a\b/.test(t))))r.type='ingreso';
   else if(/\b(invier|invert|inversion|fondo indexado|etf|acciones|bolsa|cripto)/.test(t))r.type='inversion';
   else if(/\b(ahorr|apart|hucha|colchon|aport|guardo|pias)/.test(t))r.type='ahorro';
   else r.type='gasto';
@@ -424,8 +433,10 @@ function parse(raw){
  if(r.type==='gasto'||r.type==='ingreso'){
   const list=st.cats[r.type];
   for(const c of list){const n=normS(c.n);if(n&&t.indexOf(' '+n)>=0&&new RegExp('\\b'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b').test(t)){take(new RegExp('\\b'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b'));r.cat=c.id;break}}
-  if(!r.cat){let bi=1e9;for(const c of list){const sy=SYN[c.id];if(!sy)continue;const mm=new RegExp('\\b('+sy+')(s|es)?\\b').exec(t);if(mm&&mm.index<bi){bi=mm.index;r.cat=c.id}}}
-  if(!r.cat){const fb=list.find(c=>c.id===(r.type==='gasto'?'otrosg':'otrosi'))||list[list.length-1];r.cat=fb?fb.id:''}
+  const bizHint=st.profile!=='particular'&&/\b(negocio|empresa|local|oficina|clientes?|proveedor(?:es)?|autonomos?|profesional|trabajo|factur\w*)\b/.test(t);
+  const pass=L=>{let bi=1e9,id='';for(const c of L){const sy=SYN[c.id];if(!sy)continue;const mm=new RegExp('\\b('+sy+')(s|es)?\\b').exec(t);if(mm&&mm.index<bi){bi=mm.index;id=c.id}}return id};
+  if(!r.cat){if(bizHint)r.cat=pass(list.filter(c=>c.biz));if(!r.cat)r.cat=pass(list)}
+  if(!r.cat){const pref=r.type==='gasto'?(bizHint&&list.some(c=>c.id==='otrosneg')?'otrosneg':'otrosg'):(st.profile!=='particular'&&list.some(c=>c.id==='facturas')?'facturas':'otrosi');const fb=list.find(c=>c.id===pref)||list[list.length-1];r.cat=fb?fb.id:''}
   else r.found.cat=true;
  }
  let rest='';for(let k=0;k<raw.length;k++)rest+=used[k]?' ':raw[k];
@@ -436,6 +447,33 @@ function parse(raw){
  r.note=cap(tk.join(' ').replace(/^[,.;:\s]+|[,.;:\s]+$/g,''));
  return r;
 }
+
+/* ============ impuestos (estimación) ============ */
+const RET={ret15:.15,ret7:.07};
+const catOf=m=>(st.cats[m.type]||[]).find(x=>x.id===m.cat);
+const bizCat=m=>(m.type==='ingreso'||m.type==='gasto')&&!!(catOf(m)||{}).biz;
+function ivaOf(m){if(m.iva!=null&&m.iva!=='')return +m.iva;const c=catOf(m);if(c&&c.iva!=null)return +c.iva;return +st.tax.iva}
+function splitIva(m){const r=ivaOf(m)/100,inc=m.ivaInc==null?m.type==='gasto':!!m.ivaInc,base=inc?m.amt/(1+r):m.amt;return{base,iva:base*r,rate:r*100}}
+function cashAmt(m){if(!bizCat(m))return m.amt;const x=splitIva(m);return m.type==='ingreso'?x.base+x.iva-(RET[st.tax.irpf]&&st.profile==='autonomo'?x.base*RET[st.tax.irpf]:0):x.base+x.iva}
+function taxSum(from,to){const td=todayS(),o={ing:0,gas:0,rep:0,sop:0,ret:0,n:0};for(const m of st.movs){if(!bizCat(m))continue;const k=occ(m,from,to).filter(d=>d<=td).length;if(!k)continue;const x=splitIva(m);if(m.type==='ingreso'){o.ing+=x.base*k;o.rep+=x.iva*k;if(st.profile==='autonomo'&&RET[st.tax.irpf])o.ret+=x.base*k*RET[st.tax.irpf]}else{o.gas+=x.base*k;o.sop+=x.iva*k}o.n+=k}o.benef=o.ing-o.gas;o.ivaNet=o.rep-o.sop;return o}
+function isRates(y){const T={2025:[21,22,24],2026:[19,21,23],2027:[17,20,22],2028:[17,20,21]};return T[y]||(y>2028?[17,20,20]:[21,22,24])}
+function isTax(b,y){const k=st.tax.is;if(b<=0)return 0;if(k==='general')return b*.25;if(k==='nueva')return b*.15;const r=isRates(y);if(k==='erd')return b*r[2]/100;return Math.min(b,50000)*r[0]/100+Math.max(0,b-50000)*r[1]/100}
+function isLabel(y){const k=st.tax.is,r=isRates(y);return k==='general'?'25 %':k==='nueva'?'15 %':k==='erd'?r[2]+' %':r[0]+' % hasta 50.000 € de beneficio y '+r[1]+' % el resto'}
+function monthTax(y,mo){
+ const to=ymd(y,mo,31),x=taxSum(ymd(y,mo,1),to);let irpf=0,is=0;
+ if(st.profile==='autonomo'&&st.tax.irpf==='m130')irpf=Math.max(0,x.benef*.2);
+ if(st.profile==='empresa'){const a=taxSum(y+'-01-01',to).benef,b=mo?taxSum(y+'-01-01',ymd(y,mo-1,31)).benef:0;is=Math.max(0,isTax(a,y)-isTax(b,y))}
+ return Object.assign(x,{irpf,is,reserve:Math.max(0,x.ivaNet)+irpf+is,own:x.benef-irpf-is});
+}
+function yearTax(y){const x=taxSum(y+'-01-01',y+'-12-31');const irpf=st.profile==='autonomo'&&st.tax.irpf==='m130'?Math.max(0,x.benef*.2):0,is=st.profile==='empresa'?isTax(x.benef,y):0;return Object.assign(x,{irpf,is,reserve:Math.max(0,x.ivaNet)+irpf+is,own:x.benef-irpf-is})}
+function qEstimate(y,q,upTo){
+ const qs=ymd(y,(q-1)*3,1),qe=ymd(y,q*3-1,31),end=upTo&&upTo<qe?upTo:qe,x=taxSum(qs,end);let p130=0;
+ if(st.profile==='autonomo'&&st.tax.irpf==='m130'){let paid=0;for(let i=1;i<=q;i++){const e=i===q?end:ymd(y,i*3-1,31),c=taxSum(y+'-01-01',e),v=Math.max(0,c.benef*.2-c.ret-paid);if(i<q)paid+=v;else p130=v}}
+ return{iva:x.ivaNet,p130,n:x.n};
+}
+const filingDates=(q,y)=>q===4?'del 1 al 30 de enero de '+(y+1):'del 1 al 20 de '+MES[q*3];
+function filingInfo(){const td=todayS(),y=+td.slice(0,4),mo=+td.slice(5,7)-1,d=+td.slice(8);if(mo===0&&d<=30)return{y:y-1,q:4,open:true};if([3,6,9].includes(mo)&&d<=20)return{y,q:mo/3,open:true};if([2,5,8,11].includes(mo)&&d>=21)return{y,q:Math.floor(mo/3)+1,open:false};return null}
+const signedEur=v=>v<0?'−'+eur(-v):eur(v);
 
 /* ============ etiquetas ============ */
 const TYPES={gasto:'Gasto',ingreso:'Ingreso',ahorro:'Ahorro',inversion:'Inversión'};
@@ -455,11 +493,13 @@ function repText(m,withStart){
  if(r.until)t+=', hasta el '+fDate(r.until);
  return t;
 }
-const describe=m=>TYPES[m.type]+' de '+eur(m.amt)+(m.type==='gasto'||m.type==='ingreso'?' en '+(catName(m.type,m.cat)||'sin categoría'):m.pot&&potOf(m.pot)?' a '+potOf(m.pot).name:'')+(m.note&&m.note!==movWhat(m)?', «'+m.note+'»':'')+', '+(m.date===todayS()?'hoy':fDay(m.date))+'. '+((m.rep&&m.rep.f!=='no')?repText(m)+'.':'');
+const ivaNote=m=>{if(!bizCat(m)||!ivaOf(m))return'';const x=splitIva(m);return ' Base '+eur(r2(x.base))+' más '+eur(r2(x.iva))+' de IVA.'+(m.type==='ingreso'&&RET[st.tax.irpf]?' Tu cliente te retiene '+eur(r2(x.base*RET[st.tax.irpf]))+' de IRPF.':'')};
+const describe=m=>describe0(m).replace(/\s+/g,' ').trim();
+const describe0=m=>TYPES[m.type]+' de '+eur(m.amt)+(m.type==='gasto'||m.type==='ingreso'?' en '+(catName(m.type,m.cat)||'sin categoría'):m.pot&&potOf(m.pot)?' a '+potOf(m.pot).name:'')+(m.note&&m.note!==movWhat(m)?', «'+m.note+'»':'')+', '+(m.date===todayS()?'hoy':fDay(m.date))+'. '+((m.rep&&m.rep.f!=='no')?repText(m)+'.':'')+ivaNote(m);
 
 /* ============ interfaz: estado de pantalla ============ */
-const VIEWS=['inicio','apuntar','calendario','ahorro','plan','clientes','ajustes','detalle','resumen','resumenes','bienvenida'];
-const TITLES={inicio:'Inicio',apuntar:'Apuntar',calendario:'Calendario',ahorro:'Ahorro',plan:'Mi plan',clientes:'Clientes',ajustes:'Ajustes',detalle:'Detalle del mes',resumen:'Resumen',resumenes:'Mis resúmenes',bienvenida:'Bienvenida'};
+const VIEWS=['inicio','apuntar','calendario','ahorro','plan','clientes','ajustes','detalle','resumen','resumenes','bienvenida','impuestos'];
+const TITLES={inicio:'Inicio',apuntar:'Apuntar',calendario:'Calendario',ahorro:'Ahorro',plan:'Mi plan',clientes:'Clientes',ajustes:'Ajustes',detalle:'Detalle del mes',resumen:'Resumen',resumenes:'Mis resúmenes',bienvenida:'Bienvenida',impuestos:'Impuestos'};
 const ADV_ONLY=['ahorro','clientes'];
 const APP_URL='https://asesoramientofenollifteam-ops.github.io/mis-finanzas/';
 const ADV_HASH='894c1c1b3a031461835bcaee9e60358ddc603ed8f75bccd60d3d366d739f8ae0';
@@ -471,7 +511,7 @@ const ICONS={inicio:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>'
 const navItems=()=>st.advisorMode?[['inicio','Inicio'],['apuntar','Apuntar'],['calendario','Calendario'],['ahorro','Ahorro'],['clientes','Clientes']]:[['inicio','Inicio'],['apuntar','Apuntar'],['calendario','Calendario'],['plan','Mi plan']];
 function renderNav(){
  const n=$('#nav'),hide=ui.view==='bienvenida'||ui.view==='resumen';n.hidden=hide;if(hide)return;
- const items=navItems(),cur=['detalle','resumenes'].includes(ui.view)?'inicio':ui.view;n.style.setProperty('--n',items.length);
+ const items=navItems(),cur=['detalle','resumenes','impuestos'].includes(ui.view)?'inicio':ui.view;n.style.setProperty('--n',items.length);
  n.innerHTML=items.map(([v,l])=>'<a href="#'+v+'" data-nav="'+v+'"'+(v===cur?' aria-current="page"':'')+'><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[v]+'</svg>'+l+'</a>').join('');
 }
 function allowed(v){if(!VIEWS.includes(v))v='inicio';if(!st.onboarded)return'bienvenida';if(!st.advisorMode&&ADV_ONLY.includes(v))v='plan';return v}
@@ -481,7 +521,7 @@ window.addEventListener('hashchange',()=>{const v=allowed(location.hash.slice(1)
 function render(moveFocus){
  const app=$('#app');
  try{
-  const f={inicio:vInicio,apuntar:vApuntar,calendario:vCal,ahorro:vAhorro,plan:vMiPlan,clientes:vClientes,ajustes:vAjustes,detalle:vDetalle,resumen:vResumen,resumenes:vResumenes,bienvenida:vBienvenida}[ui.view]||vInicio;
+  const f={inicio:vInicio,apuntar:vApuntar,calendario:vCal,ahorro:vAhorro,plan:vMiPlan,clientes:vClientes,ajustes:vAjustes,detalle:vDetalle,resumen:vResumen,resumenes:vResumenes,bienvenida:vBienvenida,impuestos:vImpuestos}[ui.view]||vInicio;
   app.innerHTML=banner()+f();
  }catch(e){app.innerHTML='<h1 tabindex="-1">Algo ha fallado</h1><p>'+esc(e.message)+'</p><button class="pri" data-act="go" data-v="inicio">Volver al inicio</button>';console.error(e)}
  renderNav();
@@ -527,13 +567,40 @@ function pendingWrap(){
 }
 const wrapName=w=>w.k==='y'?String(w.y):MES[w.m]+(w.y!==+todayS().slice(0,4)?' de '+w.y:'');
 function wrapBanner(){const w=pendingWrap();if(!w)return'';return '<div class="banner" role="region" aria-label="Resumen nuevo"><p><b>Ya tienes tu resumen de '+esc(wrapName(w))+'.</b> Mira cómo te ha ido.</p><button data-act="wr-open" data-k="'+w.k+'" data-y="'+w.y+'" data-m="'+(w.m==null?'':w.m)+'">Ver mi resumen</button></div>'}
+function filingAlert(){
+ if(st.profile==='particular')return'';const f=filingInfo();if(!f)return'';const e=qEstimate(f.y,f.q);if(!e.n)return'';
+ const tot=Math.max(0,e.iva)+e.p130,det=[e.iva>0?'IVA '+eur(r2(e.iva)):'',e.p130?'IRPF '+eur(r2(e.p130)):''].filter(Boolean).join(' y ');
+ return '<section class="alert" aria-labelledby="fa-t"><h2 id="fa-t">'+(f.open?'Toca presentar el '+f.q+'.º trimestre':'Pronto toca presentar el '+f.q+'.º trimestre')+'</h2><p style="margin:4px 0 12px">Plazo '+filingDates(f.q,f.y)+'. Estimado: '+eur(r2(tot))+(det?' ('+det+')':'')+(e.iva<0?'. El IVA sale a tu favor':'')+'. Confírmalo con tu gestoría.</p></section>';
+}
+function taxCard(){
+ if(st.profile==='particular')return'';const td=todayS(),y=+td.slice(0,4),mo=+td.slice(5,7)-1,t=monthTax(y,mo);
+ if(!t.n)return '<section class="card soft" aria-labelledby="tx-t"><h2 id="tx-t" style="margin:0 0 4px;font-size:19px">Impuestos</h2><p style="margin:0">Cuando apuntes facturas y gastos del negocio, aquí verás cuánto apartar para Hacienda cada mes.</p></section>';
+ const parts=[t.ivaNet>0?'IVA '+eur(r2(t.ivaNet)):'',t.irpf?'IRPF '+eur(r2(t.irpf)):'',t.is?'Sociedades '+eur(r2(t.is)):''].filter(Boolean).join(' · ');
+ return '<section class="card soft" aria-labelledby="tx-t"><h2 id="tx-t" style="margin:0 0 4px;font-size:19px">Para Hacienda este mes, aparta '+eur(r2(t.reserve))+'</h2><p style="margin:0">'+(parts?esc(parts)+'. ':'')+'Beneficio del negocio después de impuestos: '+signedEur(r2(t.own))+'.'+(t.ret?' Tus clientes ya te han retenido '+eur(r2(t.ret))+' de IRPF.':'')+'</p><button class="link" data-act="go" data-v="impuestos">Ver mis impuestos</button></section>';
+}
+function vImpuestos(){
+ if(st.profile==='particular')return '<h1 tabindex="-1">Impuestos</h1><p style="margin-top:12px">Esta parte es para autónomos y empresas. Si es tu caso, cambia tu situación en Ajustes.</p>';
+ const td=todayS(),y=+td.slice(0,4),mo=+td.slice(5,7)-1,t=monthTax(y,mo),cq=Math.floor(mo/3)+1,e=qEstimate(y,cq,td),aut=st.profile==='autonomo';
+ const row=(a,b)=>'<dt>'+esc(a)+'</dt><dd>'+esc(b)+'</dd>';
+ let h='<h1 tabindex="-1"><span class="kick">Impuestos</span>'+cap(MES[mo])+'</h1>';
+ h+='<section class="field" aria-labelledby="ti-t"><h2 class="lbl" id="ti-t" style="margin:0">Para Hacienda este mes</h2><p class="big">'+eur(r2(t.reserve))+'</p><p style="margin:0">Beneficio del negocio después de impuestos: '+signedEur(r2(t.own))+'.</p></section>';
+ h+='<h2>Este mes</h2><dl class="facts">'+row('Has facturado',eur(r2(t.ing))+' sin IVA')+row('Gastos del negocio',eur(r2(t.gas))+' sin IVA')+row('Beneficio',signedEur(r2(t.benef)))+row('IVA cobrado',eur(r2(t.rep)))+row('IVA pagado en gastos',eur(r2(t.sop)))+row(t.ivaNet>=0?'IVA a apartar':'IVA a tu favor',eur(r2(Math.abs(t.ivaNet))));
+ if(aut&&st.tax.irpf==='m130')h+=row('IRPF (20 % del beneficio)',eur(r2(t.irpf)));
+ if(aut&&RET[st.tax.irpf])h+=row('IRPF ya retenido por tus clientes',eur(r2(t.ret)));
+ if(st.profile==='empresa')h+=row('Impuesto sobre Sociedades',eur(r2(t.is)));
+ h+='</dl>';
+ h+='<h2>'+cq+'.º trimestre, hasta hoy</h2><p>IVA: '+(e.iva>=0?eur(r2(e.iva))+' a pagar':eur(r2(-e.iva))+' a tu favor')+(aut&&st.tax.irpf==='m130'?'. IRPF, modelo 130: '+eur(r2(e.p130)):'')+'. Se presenta '+filingDates(cq,y)+'.</p>';
+ if(st.profile==='empresa'){const yb=taxSum(y+'-01-01',td).benef;h+='<h2>Impuesto sobre Sociedades</h2><p>Con el beneficio que llevas este año, unos '+eur(r2(isTax(yb,y)))+'. Se presenta en julio del año que viene.</p>'}
+ h+='<h2>Cómo lo calculo</h2><p class="hint">'+esc('IVA habitual: '+st.tax.iva+' %. '+(aut?({m130:'IRPF: modelo 130, el 20 % del beneficio.',ret15:'IRPF: retención del 15 % en tus facturas.',ret7:'IRPF: retención del 7 % en tus facturas.',none:'IRPF: sin calcular.'}[st.tax.irpf]):'Sociedades: '+isLabel(y)+'.')+' Solo cuentan las facturas y gastos de las categorías del negocio.')+'</p><div class="btns"><button data-act="go" data-v="ajustes">Cambiarlo en Ajustes</button></div>';
+ return h+'<p class="hint" style="margin-top:16px">Es una estimación para que apartes el dinero a tiempo. Tu gestoría calcula y presenta los impuestos reales.</p>';
+}
 function vInicio(){
  const td=todayS(),y=+td.slice(0,4),mo=+td.slice(5,7)-1;
- const R=totals(ymd(y,mo,1),ymd(y,mo,31)).R,apart=R.ahorro+R.inversion,libre=R.ingreso-R.gasto-apart;
+ const R=totals(ymd(y,mo,1),ymd(y,mo,31)).R,apart=R.ahorro+R.inversion,libre=R.ingreso-R.gasto-apart,TX=st.profile!=='particular'?monthTax(y,mo):{reserve:0};
  let h='<h1 tabindex="-1"><span class="kick">'+(st.name?'Hola, '+esc(st.name):'Hola')+'</span>'+cap(MES[mo])+'</h1>';
- h+=alertsBlock()+wrapBanner();
- h+='<section class="field" aria-labelledby="f-t"><h2 class="lbl" id="f-t" style="margin:0">Este mes llevas apartados</h2><p class="big">'+eur(apart)+'</p><p style="margin:0">'+(R.ingreso||R.gasto?'Has ingresado '+eur(R.ingreso)+' y gastado '+eur(R.gasto)+'. '+(libre>=0?'Te quedan '+eur(libre)+' libres.':'Has gastado '+eur(-libre)+' más de lo que ha entrado.'):'Todavía no hay nada apuntado este mes.')+'</p></section>';
- h+=quickForm();
+ h+=alertsBlock()+filingAlert()+wrapBanner();
+ h+='<section class="field" aria-labelledby="f-t"><h2 class="lbl" id="f-t" style="margin:0">Este mes llevas apartados</h2><p class="big">'+eur(apart)+'</p><p style="margin:0">'+(R.ingreso||R.gasto?'Has ingresado '+eur(R.ingreso)+' y gastado '+eur(R.gasto)+'. '+(st.profile!=='particular'&&TX.reserve>0?'Te quedan '+signedEur(r2(libre))+', pero '+eur(r2(TX.reserve))+' son para Hacienda: lo tuyo son '+signedEur(r2(libre-TX.reserve))+'.':(libre>=0?'Te quedan '+eur(libre)+' libres.':'Has gastado '+eur(-libre)+' más de lo que ha entrado.')):'Todavía no hay nada apuntado este mes.')+'</p></section>';
+ h+=taxCard()+quickForm();
  const al=importantSoon().map(x=>x[0]+x[1].id),up=[];for(const m of st.movs)for(const d of occ(m,addDays(td,1),addDays(td,14)))if(!al.includes(d+m.id))up.push([d,m]);
  up.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
  h+='<h2>Lo próximo</h2>'+(up.length?'<ul class="list">'+up.slice(0,3).map(([d,m])=>'<li><div class="t"><b>'+esc(movTitle(m))+'</b><span>'+esc(cap(whenTxt(d)))+'</span></div><span class="amt">'+sign(m)+eur(m.amt)+'</span></li>').join('')+'</ul>':'<p class="empty">Nada programado en las dos próximas semanas.</p>');
@@ -577,6 +644,7 @@ function vApuntar(){
  h+='<label for="f-amt">Importe en euros</label><input id="f-amt" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00">';
  h+='<div id="f-catw"><label for="f-cat">Categoría</label><select id="f-cat"></select></div>';
  h+='<div id="f-potw" hidden><label for="f-pot">¿A qué hucha va?</label><select id="f-pot"></select></div>';
+ h+='<div id="f-ivaw" hidden><label for="f-iva">IVA</label><select id="f-iva"><option value="21">21 %</option><option value="10">10 %</option><option value="4">4 %</option><option value="0">Sin IVA o exento</option></select><label class="check"><input type="checkbox" id="f-ivainc"> <span>El importe ya incluye el IVA</span></label></div>';
  h+='<label for="f-date">Fecha</label><input id="f-date" type="date">';
  h+='<label for="f-note">Concepto (opcional)</label><input id="f-note" type="text" autocomplete="off" placeholder="Cena con amigos">';
  h+='<label for="f-rep">¿Se repite?</label><select id="f-rep"><option value="no">No, solo esta vez</option><option value="d">Cada día</option><option value="w">Cada semana o cada varias semanas</option><option value="m">Cada mes o cada varios meses</option><option value="y">Cada año</option></select>';
@@ -593,8 +661,8 @@ function movItem(m,d,actions,skip){
  const rec=m.rep&&m.rep.f!=='no';
  return '<li><div class="t"><b>'+esc(movTitle(m))+'</b><span>'+esc(TYPES[m.type]+(movWhat(m)!==movTitle(m)?' · '+movWhat(m):'')+' · '+(rec?repText(m):cap(fShort(d)))+(m.imp?' · con aviso':''))+'</span></div><span class="amt">'+sign(m)+eur(m.amt)+'</span>'+(actions?'<button class="opt" data-act="mov-menu" data-id="'+esc(m.id)+'" data-d="'+d+'"'+(skip?' data-skip="1"':'')+' aria-label="Opciones de '+esc(movTitle(m))+'">Opciones</button>':'')+'</li>';
 }
-function draftFrom(m){return{type:m.type,amt:m.amt==null?'':String(m.amt).replace('.',','),cat:m.cat||'',pot:m.pot||'',date:m.date||todayS(),note:m.note||'',rf:(m.rep&&m.rep.f)||'no',rn:(m.rep&&m.rep.n)||1,until:(m.rep&&m.rep.until)||'',imp:m.imp!==undefined?!!m.imp:(m.type==='gasto'&&!!m.rep&&m.rep.f!=='no'),impTouched:m.imp!==undefined}}
-function blankDraft(){return{type:'gasto',amt:'',cat:'',pot:'',date:todayS(),note:'',rf:'no',rn:1,until:'',imp:false,impTouched:false}}
+function draftFrom(m){return{type:m.type,amt:m.amt==null?'':String(m.amt).replace('.',','),cat:m.cat||'',pot:m.pot||'',date:m.date||todayS(),note:m.note||'',rf:(m.rep&&m.rep.f)||'no',rn:(m.rep&&m.rep.n)||1,until:(m.rep&&m.rep.until)||'',imp:m.imp!==undefined?!!m.imp:(m.type==='gasto'&&!!m.rep&&m.rep.f!=='no'),impTouched:m.imp!==undefined,iva:m.iva==null?null:m.iva,ivaInc:m.ivaInc==null?null:m.ivaInc}}
+function blankDraft(){return{type:'gasto',amt:'',cat:'',pot:'',date:todayS(),note:'',rf:'no',rn:1,until:'',imp:false,impTouched:false,iva:null,ivaInc:null}}
 function fillForm(){
  if(!$('#f-mov'))return;
  const d=ui.draft||(ui.draft=blankDraft());
@@ -608,9 +676,11 @@ function formUI(){
  if(isCat){const l=st.cats[d.type];if(!l.some(c=>c.id===d.cat))d.cat=(l.find(c=>c.id===(d.type==='gasto'?'otrosg':'otrosi'))||l[0]||{}).id||'';$('#f-cat').innerHTML=l.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.n)+'</option>').join('');$('#f-cat').value=d.cat}
  else{const l=st.pots;$('#f-pot').innerHTML='<option value="">Sin hucha concreta</option>'+HZK.map(k=>{const g=l.filter(p=>p.hz===k);return g.length?'<optgroup label="'+HZ[k].t+'">'+g.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')+'</optgroup>':''}).join('');$('#f-pot').value=l.some(p=>p.id===d.pot)?d.pot:''}
  $('#f-repw').hidden=d.rf==='no';$('#f-impw').hidden=d.type!=='gasto';
+ const bz=isCat&&!!((st.cats[d.type]||[]).find(c=>c.id===d.cat)||{}).biz;$('#f-ivaw').hidden=!bz;
+ if(bz){const dm={type:d.type,cat:d.cat,iva:d.iva};$('#f-iva').value=String(ivaOf(dm));$('#f-ivainc').checked=d.ivaInc==null?d.type==='gasto':!!d.ivaInc}
  $('#f-nl').textContent={d:'Cada cuántos días',w:'Cada cuántas semanas',m:'Cada cuántos meses',y:'Cada cuántos años'}[d.rf]||'Cada cuántas';
  const a=num(d.amt);
- const tmp={type:d.type,amt:isFinite(a)?a:0,cat:d.cat,pot:d.pot,date:d.date||todayS(),note:d.note,rep:{f:d.rf,n:+d.rn||1,until:d.until}};
+ const tmp={type:d.type,amt:isFinite(a)?a:0,cat:d.cat,pot:d.pot,date:d.date||todayS(),note:d.note,rep:{f:d.rf,n:+d.rn||1,until:d.until},iva:bz?+$('#f-iva').value:null,ivaInc:bz?$('#f-ivainc').checked:null};
  $('#f-sum').textContent=(isFinite(a)&&a>0?'Se guardará: ':'Rellena el importe. ')+(isFinite(a)&&a>0?describe(tmp):d.rf!=='no'?repText(tmp,true)+'.':'');
 }
 function readDraft(){
@@ -618,13 +688,15 @@ function readDraft(){
  const r=$('input[name=ftype]:checked');if(r)d.type=r.value;
  d.amt=$('#f-amt').value;d.imp=$('#f-imp').checked;d.date=$('#f-date').value||todayS();d.note=$('#f-note').value.trim();d.rf=$('#f-rep').value;d.rn=Math.max(1,parseInt($('#f-n').value,10)||1);d.until=$('#f-until').value;
  if(d.type==='gasto'||d.type==='ingreso')d.cat=$('#f-cat').value;else d.pot=$('#f-pot').value;
+ if(!$('#f-ivaw').hidden){d.iva=+$('#f-iva').value;d.ivaInc=$('#f-ivainc').checked}
 }
 function saveDraft(){
  readDraft();const d=ui.draft,a=num(d.amt);
  if(!isFinite(a)||a<=0){const el=$('#f-amt');el.setAttribute('aria-invalid','true');say('Falta el importe. Escribe una cantidad mayor que cero.');el.focus();return}
  if(d.until&&d.until<d.date){say('La fecha final es anterior al inicio.');$('#f-until').focus();return}
  const isCat=d.type==='gasto'||d.type==='ingreso';
- const base={imp:d.type==='gasto'&&!!d.imp,type:d.type,amt:r2(a),cat:isCat?d.cat:'',pot:isCat?'':d.pot,date:d.date,note:d.note,rep:{f:d.rf,n:d.rf==='no'?1:d.rn,until:d.rf==='no'?'':d.until}};
+ const bzs=isCat&&!!((st.cats[d.type]||[]).find(c=>c.id===d.cat)||{}).biz;
+ const base={iva:bzs&&d.iva!=null?+d.iva:null,ivaInc:bzs&&d.ivaInc!=null?!!d.ivaInc:null,imp:d.type==='gasto'&&!!d.imp,type:d.type,amt:r2(a),cat:isCat?d.cat:'',pot:isCat?'':d.pot,date:d.date,note:d.note,rep:{f:d.rf,n:d.rf==='no'?1:d.rn,until:d.rf==='no'?'':d.until}};
  let m;
  if(ui.editId){m=st.movs.find(x=>x.id===ui.editId);if(m){const datesChanged=m.date!==base.date||JSON.stringify(m.rep)!==JSON.stringify(base.rep);Object.assign(m,base);if(datesChanged)m.skip=[]}}
  else{m=Object.assign({id:uid(),skip:[],created:Date.now()},base);st.movs.push(m)}
@@ -758,6 +830,7 @@ function planEditor(){
  let h='<h1 tabindex="-1">Plan de '+esc(c.client||'cliente')+'</h1><div id="plan-ed"><p class="hint" style="margin-top:8px">Se guarda solo mientras escribes. Revisa los tipos vigentes antes de enviarlo: los datos son de la formación de '+CAT_FECHA+'.</p>';
  h+='<label for="pe-client">Nombre del cliente</label><input id="pe-client" data-k="client" value="'+esc(c.client)+'" autocomplete="off"><p class="hint" style="margin:4px 0 0">Basta con el nombre de pila.</p>';
  h+='<label for="pe-prof">Situación del cliente</label><select id="pe-prof" data-k="profile">'+Object.keys(PROFILES).map(k=>'<option value="'+k+'"'+((c.profile||'particular')===k?' selected':'')+'>'+PROFILES[k]+'</option>').join('')+'</select>';
+ if((c.profile||'particular')!=='particular'){const tx=c.tax||{};h+='<fieldset class="card"><legend style="margin-top:0">Impuestos del cliente</legend><label for="pe-iva">IVA que cobra normalmente</label><select id="pe-iva" data-k="tax.iva">'+[[21,'21 %'],[10,'10 %'],[4,'4 %'],[0,'Sin IVA o exento']].map(o=>'<option value="'+o[0]+'"'+(+(tx.iva==null?21:tx.iva)===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'+(c.profile==='autonomo'?'<label for="pe-irpf">IRPF</label><select id="pe-irpf" data-k="tax.irpf">'+[['m130','Modelo 130 (20 % del beneficio)'],['ret15','Retención del 15 % en sus facturas'],['ret7','Retención del 7 % (nuevo autónomo)'],['none','No calcular']].map(o=>'<option value="'+o[0]+'"'+((tx.irpf||'m130')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>':'<label for="pe-is">Impuesto sobre Sociedades</label><select id="pe-is" data-k="tax.is">'+[['micro','Microempresa (menos de 1 millón)'],['erd','Reducida dimensión (menos de 10 millones)'],['nueva','Nueva creación (15 %)'],['general','General (25 %)']].map(o=>'<option value="'+o[0]+'"'+((tx.is||'micro')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>')+'</fieldset>'}
  h+='<label for="pe-date">Fecha del plan</label><input id="pe-date" type="date" data-k="date" value="'+esc(c.date)+'">';
  h+='<label for="pe-intro">Mensaje para el cliente</label><textarea id="pe-intro" data-k="intro" placeholder="Si lo dejas vacío pondré: «Hola, '+esc(c.client||'nombre')+'. Aquí tienes tu plan tal y como lo hablamos…»">'+esc(c.intro)+'</textarea>';
  (c.items||[]).forEach((it,i)=>{const p=prod(it.pid)||PROD[PROD.length-1];const q='pi-'+i;
@@ -781,6 +854,12 @@ function planEditor(){
 function vAjustes(){
  let h='<h1 tabindex="-1">Ajustes</h1>';
  h+='<h2>Tú</h2><label for="s-name">Tu nombre</label><input id="s-name" data-s="name" value="'+esc(st.name)+'" autocomplete="given-name"><label for="s-prof">Tu situación</label><select id="s-prof" data-s="profile">'+Object.keys(PROFILES).map(k=>'<option value="'+k+'"'+(st.profile===k?' selected':'')+'>'+PROFILES[k]+'</option>').join('')+'</select>';
+ if(st.profile!=='particular'){
+  h+='<h2>Mis impuestos</h2><label for="s-iva">IVA que cobras normalmente</label><select id="s-iva" data-tax="iva">'+[[21,'21 %'],[10,'10 %'],[4,'4 %'],[0,'Sin IVA o exento']].map(o=>'<option value="'+o[0]+'"'+(+st.tax.iva===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
+  if(st.profile==='autonomo')h+='<label for="s-irpf">IRPF</label><select id="s-irpf" data-tax="irpf">'+[['m130','Pago el modelo 130 cada trimestre (20 % del beneficio)'],['ret15','Mis facturas llevan retención del 15 %'],['ret7','Mis facturas llevan retención del 7 % (nuevo autónomo)'],['none','No calcular el IRPF']].map(o=>'<option value="'+o[0]+'"'+(st.tax.irpf===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
+  if(st.profile==='empresa')h+='<label for="s-is">Impuesto sobre Sociedades</label><select id="s-is" data-tax="is">'+[['micro','Microempresa: facturó menos de 1 millón el año pasado'],['erd','Empresa de reducida dimensión: menos de 10 millones'],['nueva','Empresa de nueva creación (15 %)'],['general','Tipo general (25 %)']].map(o=>'<option value="'+o[0]+'"'+(st.tax.is===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
+  h+='<p class="hint">Si no lo sabes, pregúntale a tu asesor o a tu gestoría.</p>';
+ }
  h+='<h2>Abrir con la voz</h2><p>Di «Oye Siri, abre Mis Finanzas». Se abre con el campo para apuntar: tócalo y dicta con el micrófono del teclado.</p>'+(standalone?'':'<p class="warn">Abre siempre la app desde el icono de tu pantalla de inicio para que no se pierdan tus datos. Si aún no lo tienes: en Safari, Compartir y «Añadir a pantalla de inicio».</p>');
  h+='<details><summary>Mis categorías</summary>';
  for(const t of ['gasto','ingreso'])h+='<h3 style="margin-top:12px">De '+t+'</h3><ul class="list">'+st.cats[t].map(c=>'<li><div class="t"><b>'+esc(c.n)+'</b></div><button class="opt" data-act="cat-menu" data-t="'+t+'" data-id="'+esc(c.id)+'" aria-label="Opciones de '+esc(c.n)+'">Opciones</button></li>').join('')+'</ul><button data-act="cat-add" data-t="'+t+'">Añadir categoría de '+t+'</button>';
@@ -790,7 +869,7 @@ function vAjustes(){
  if(st.advisorMode)h+='<h2>Modo asesor</h2><p class="hint">Tus datos de contacto salen en los planes que envías.</p><label for="s-aname">Tu nombre como asesor</label><input id="s-aname" data-a="name" value="'+esc(st.adv.name)+'"><label for="s-aorg">Entidad</label><input id="s-aorg" data-a="org" value="'+esc(st.adv.org)+'" placeholder="Por ejemplo, OVB Murcia"><label for="s-aph">Teléfono</label><input id="s-aph" data-a="phone" type="tel" value="'+esc(st.adv.phone)+'"><label for="s-aem">Correo</label><input id="s-aem" data-a="email" type="email" value="'+esc(st.adv.email)+'"><div class="btns">'+(st.demo?'':'<button data-act="demo-load">Cargar datos de ejemplo</button>')+'<button data-act="adv-lock">Salir del modo asesor</button></div>';
  h+='<h2>Borrar datos</h2><div class="btns"><button class="danger" data-act="wipe">Borrar todos mis datos</button></div>';
  if(!st.advisorMode)h+='<p style="margin-top:28px"><button class="link" data-act="adv-unlock">Acceso para asesores</button></p>';
- return h+'<p class="hint" style="margin-top:16px">Mis Finanzas · versión 1.1</p>';
+ return h+'<p class="hint" style="margin-top:16px">Mis Finanzas · versión 1.2</p>';
 }
 
 /* ============ vista: bienvenida ============ */
@@ -822,6 +901,7 @@ function wrapCards(w){
  C.push({t:'Han entrado',big:eur(D.R.ingreso),p:'Y han salido '+eur(D.R.gasto)+' en gastos.'});
  const diff=D.apart-D.papart;
  C.push({t:'Has apartado para tu futuro',big:eur(D.apart),p:(D.R.ingreso>0?'El '+pct(D.rate)+' de lo que entró. ':'')+(D.hasPrev?(Math.abs(diff)<0.5?'Lo mismo que '+prevName+'.':diff>0?eur(diff)+' más que '+prevName+'.':eur(-diff)+' menos que '+prevName+'.'):'')});
+ if(st.profile!=='particular'){const tx=isY?yearTax(w.y):monthTax(w.y,w.m);if(tx.n)C.push({t:'Para Hacienda',big:eur(r2(tx.reserve)),p:[tx.ivaNet>0?'IVA '+eur(r2(tx.ivaNet)):'',tx.irpf?'IRPF '+eur(r2(tx.irpf)):'',tx.is?'Sociedades '+eur(r2(tx.is)):''].filter(Boolean).join(', ')+'. Tu negocio ganó '+signedEur(r2(tx.benef))+' y, después de impuestos, '+signedEur(r2(tx.own))+'.'})}
  if(D.cats.length)C.push({t:'Donde más has gastado',big:catName('gasto',D.cats[0][0])||'Otros gastos',p:eur(D.cats[0][1])+' en '+D.topCount+(D.topCount===1?' apunte.':' apuntes.')+(D.cats[1]?' Le sigue '+(catName('gasto',D.cats[1][0])||'Otros gastos')+', con '+eur(D.cats[1][1])+'.':'')});
  if(D.big)C.push({t:'Tu gasto más grande',big:eur(D.big[1].amt),p:movTitle(D.big[1])+', el '+fDay(D.big[0])+'.'});
  if(isY&&D.best&&D.best[1]>0)C.push({t:'Tu mejor mes ahorrando',big:cap(MES[D.best[0]]),p:'Ese mes apartaste '+eur(D.best[1])+'.'});
@@ -915,7 +995,7 @@ async function sendPlan(c){
 }
 function importPlan(pl,opts){
  if(!pl||!Array.isArray(pl.items))throw new Error('plan');
- st.plan=pl;if(pl.profile)st.profile=pl.profile;const td=todayS();
+ st.plan=pl;if(pl.profile)st.profile=pl.profile;if(pl.tax)st.tax=Object.assign({},st.tax,pl.tax);ensureBizCats(st);const td=todayS();
  if(opts.pots){
   for(const it of pl.items){if(!it.pid)continue;const p=prod(it.pid)||PROD[PROD.length-1];
    let pot=st.pots.find(x=>x.planItem===it.id&&x.planId===pl.id);
@@ -955,7 +1035,7 @@ async function act(a,ds){
  case 'per-next':ui.mode==='ano'?ui.py++:(ui.pm===11?(ui.pm=0,ui.py++):ui.pm++);render(false);$('[data-act=per-next]').focus();say(period().label);break;
  case 'q-go':quick();break;
  case 'mic':listen();break;
- case 'pc-save':{const p=ui.pending;ui.pending=null;const m=Object.assign({id:uid(),skip:[],created:Date.now()},{type:p.type,amt:p.amt,cat:p.cat,pot:p.pot,date:p.date,note:p.note||movWhat(p),rep:p.rep,imp:p.type==='gasto'&&p.rep.f!=='no'});st.movs.push(m);save();say('Guardado. '+describe(m));ui.focus='q';render(false);break}
+ case 'pc-save':{const p=ui.pending;ui.pending=null;const m=Object.assign({id:uid(),skip:[],created:Date.now()},{type:p.type,amt:p.amt,cat:p.cat,pot:p.pot,date:p.date,note:p.note||movWhat(p),rep:p.rep,imp:p.type==='gasto'&&p.rep.f!=='no',iva:p.iva,ivaInc:p.ivaInc});st.movs.push(m);save();say('Guardado. '+describe(m));ui.focus='q';render(false);break}
  case 'pc-fix':ui.draft=draftFrom(ui.pending);ui.pending=null;ui.editId=null;ui.focus='f-amt';go('apuntar',false);break;
  case 'pc-cancel':ui.pending=null;ui.focus='q';render(false);say('Descartado.');break;
  case 'mov-save':saveDraft();break;
@@ -1002,7 +1082,7 @@ async function act(a,ds){
  case 'wipe':if(await confirmD('¿Borrar todos tus datos?','Se borra todo lo de este móvil: apuntes, huchas, plan y ajustes. No se puede deshacer.','Borrar todo',true)){st=fix(blank());save();ui.ob=0;say('Datos borrados.');go('inicio')}break;
  case 'adv-unlock':{const v=await dialog({title:'Acceso para asesores',text:'Escribe tu código de asesor.',fields:[{k:'c',label:'Código',type:'password',mode:'numeric'}],ok:'Entrar'});if(!v)break;let ok=false;try{ok=(await sha(String(v.c).replace(/\s+/g,'')))===ADV_HASH}catch(e){}if(ok){st.advisorMode=true;save();say('Modo asesor activado.');go('clientes')}else infoD('Código incorrecto','Ese código no es válido.');break}
  case 'adv-lock':if(await confirmD('¿Salir del modo asesor?','Tus planes de clientes se quedan guardados. Para volver necesitarás tu código.','Salir')){st.advisorMode=false;save();ui.editClient=null;ui.preview=null;go('inicio')}break;
- case 'ob-next':{if(ui.ob===1){const n=$('#ob-name');if(n)st.name=n.value.trim();const r=$('input[name=ob-prof]:checked');if(r)st.profile=r.value;save()}ui.ob=Math.min(3,(ui.ob||0)+1);render(true);break}
+ case 'ob-next':{if(ui.ob===1){const n=$('#ob-name');if(n)st.name=n.value.trim();const r=$('input[name=ob-prof]:checked');if(r)st.profile=r.value;ensureBizCats(st);save()}ui.ob=Math.min(3,(ui.ob||0)+1);render(true);break}
  case 'ob-back':ui.ob=Math.max(0,(ui.ob||0)-1);render(true);break;
  case 'ob-skip':case 'ob-done':st.onboarded=true;save();ui.ob=0;ui.focus='q';go('inicio',false);break;
  case 'ob-replay':ui.ob=0;go('bienvenida');break;
@@ -1051,13 +1131,13 @@ function listen(){
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.preventDefault();quick()}});
 function onForm(t){
  if(t.id==='f-imp'&&ui.draft)ui.draft.impTouched=true;
- readDraft();if(t.id==='f-amt')t.removeAttribute('aria-invalid');
+ readDraft();if((t.id==='f-cat'||t.name==='ftype')&&ui.draft){ui.draft.iva=null;ui.draft.ivaInc=null}if(t.id==='f-amt')t.removeAttribute('aria-invalid');
  const d=ui.draft;if(t.id==='f-rep'&&d&&d.type==='gasto'&&!d.impTouched){d.imp=d.rf!=='no';$('#f-imp').checked=d.imp}
  formUI();
 }
 function onPlanEd(t){
  const c=st.clients.find(x=>x.id===ui.editClient);if(!c)return;
- if(t.dataset.k)c[t.dataset.k]=t.value;
+ if(t.dataset.k){const k=t.dataset.k;if(k.indexOf('tax.')===0){c.tax=c.tax||{};c.tax[k.slice(4)]=k==='tax.iva'?+t.value:t.value}else c[k]=t.value;if(k==='profile'){if(!c.tax)c.tax={iva:21,irpf:'m130',is:'micro'};save();ui.focus=t.id;render(false);return}}
  if(t.dataset.ik){const i=+t.closest('[data-i]').dataset.i,it=c.items[i];if(!it)return;const k=t.dataset.ik;
   if(k==='pid'){if(it.pid===t.value)return;const old=prod(it.pid),np=prod(t.value);if(!it.why||(old&&it.why===old.uso))it.why=np?np.uso:'';it.pid=t.value;if(np&&np.id!=='otro')it.hz=np.hz;save();ui.focus=t.id;render(false);say('Producto cambiado a '+(np?np.ent+' '+np.name:'otro producto')+'.');return}
   it[k]=['monthly','initial','goal'].includes(k)?(t.value===''?'':(isFinite(num(t.value))?num(t.value):t.value)):t.value}
@@ -1068,7 +1148,8 @@ function onField(e){
  if(t.closest('#f-mov'))return onForm(t);
  if(t.type==='range'&&t.dataset.pot){const p=potOf(t.dataset.pot);if(p){const v=+t.value;t.setAttribute('aria-valuetext',eur(v)+' al mes');$('#so-'+p.id).textContent=sim(p,v)}return}
  if(t.closest('#plan-ed'))return onPlanEd(t);
- if(t.dataset.s){st[t.dataset.s]=t.value;save();return}
+ if(t.dataset.s){st[t.dataset.s]=t.value;if(t.dataset.s==='profile'){ensureBizCats(st);save();ui.focus=t.id;render(false);return}save();return}
+ if(t.dataset.tax){st.tax[t.dataset.tax]=t.dataset.tax==='iva'?+t.value:t.value;save();return}
  if(t.dataset.a){st.adv[t.dataset.a]=t.value;save();return}
 }
 document.addEventListener('input',onField);
@@ -1082,7 +1163,7 @@ try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hos
 ui.view=allowed(location.hash.slice(1)||'inicio');
 render(false);
 setTimeout(()=>{if(ui.view!=='inicio')return;const msgs=[],L=importantSoon();if(L.length)msgs.push('Recuerda: '+L.map(([d,m])=>movTitle(m)+', '+eur(m.amt)+', '+whenTxt(d)).join('; ')+'.');const w=pendingWrap();if(w)msgs.push('Ya tienes tu resumen de '+wrapName(w)+'.');if(msgs.length)say(msgs.join(' '))},1200);
-window.__mf={parse,occ,totals,potBal,planCode,sha,st:()=>st,ui};
+window.__mf={parse,occ,totals,potBal,planCode,sha,monthTax,qEstimate,taxSum,yearTax,st:()=>st,ui};
 }
 </script>
 </body>
