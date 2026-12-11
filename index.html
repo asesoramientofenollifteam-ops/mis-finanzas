@@ -13,18 +13,18 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/space-grotesk-latin-700-normal.woff2) format('woff2')}
 /* VOICE: calm, plain-spoken money tool for a person and their clients; big clear figures, no jargon
    IDEA: a savings passbook (libreta de ahorro): one line per movement, running totals, one stamped figure
    PICTURE: the mint field that holds the month's saved figure and the split of every euro earned
    COLOUR and TYPE: black and white plus one mint field; Space Grotesk 700 for figures, Inter for text
    LAYOUT: one 640px column, slim top bar, five-tab bar at the bottom, everything stacks on a phone */
-:root{--bg:#fff;--ink:#0a0a0a;--mute:#555;--line:#e1e1e1;--soft:#f3f3f3;--fbg:#b8f5d0;--fink:#0a0a0a;--fline:#b8f5d0;--bar:#0a0a0a;--track:#e6e6e6;--focus:#0a0a0a;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--ink:#f2f2f2;--mute:#a9a9a9;--line:#2a2a2a;--soft:#111;--fbg:#05140c;--fink:#b8f5d0;--fline:#b8f5d0;--bar:#b8f5d0;--track:#262626;--focus:#b8f5d0;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#000;--ink:#f2f2f2;--mute:#a9a9a9;--line:#2a2a2a;--soft:#111;--fbg:#05140c;--fink:#b8f5d0;--fline:#b8f5d0;--bar:#b8f5d0;--track:#262626;--focus:#b8f5d0;color-scheme:dark}
+:root{--danger:#b00020;--bg:#fff;--ink:#0a0a0a;--mute:#555;--line:#e1e1e1;--soft:#f3f3f3;--fbg:#b8f5d0;--fink:#0a0a0a;--fline:#b8f5d0;--bar:#0a0a0a;--track:#e6e6e6;--focus:#0a0a0a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--danger:#ff7a85;--bg:#000;--ink:#f2f2f2;--mute:#a9a9a9;--line:#2a2a2a;--soft:#111;--fbg:#05140c;--fink:#b8f5d0;--fline:#b8f5d0;--bar:#b8f5d0;--track:#262626;--focus:#b8f5d0;color-scheme:dark}}
+:root[data-theme=dark]{--danger:#ff7a85;--bg:#000;--ink:#f2f2f2;--mute:#a9a9a9;--line:#2a2a2a;--soft:#111;--fbg:#05140c;--fink:#b8f5d0;--fline:#b8f5d0;--bar:#b8f5d0;--track:#262626;--focus:#b8f5d0;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
@@ -48,7 +48,7 @@ main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-lef
 button,.btn{font:600 16px/1.2 Inter,system-ui,sans-serif;min-height:48px;padding:12px 18px;border-radius:14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button.pri,.btn.pri{background:var(--ink);color:var(--bg)}
 button.ghost{border-color:var(--line)}
-button.danger{border-color:#b00020;color:#b00020}
+button.danger{border-color:var(--danger);color:var(--danger)}
 button.icon{min-width:48px;padding:0;border-color:var(--line);font-size:22px}
 button.link{border:0;min-height:44px;padding:8px 4px;text-decoration:underline;background:none}
 button:disabled{opacity:.45}
@@ -59,7 +59,7 @@ textarea{min-height:96px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
 input[type=range]{border:0;padding:0;accent-color:var(--bar)}
 input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;accent-color:var(--ink);margin:0}
-[aria-invalid=true]{border-color:#b00020}
+[aria-invalid=true]{border-color:var(--danger)}
 fieldset{border:0;padding:0;margin:0}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .seg legend{grid-column:1/-1}
@@ -295,10 +295,35 @@ const blank=()=>({v:1,demo:false,onboarded:false,profile:'particular',tax:{iva:2
 const BIZ={ingreso:[['facturas','Facturas emitidas',null]],gasto:[['cuota','Cuota de autónomos',0,'autonomo'],['nominas','Nóminas y Seguridad Social',0,'empresa'],['gestoria','Gestoría y asesoría',null],['material','Material y compras del negocio',null],['local','Local y oficina',null],['publicidad','Publicidad y marketing',null],['vehiculo','Vehículo y desplazamientos de trabajo',null],['segneg','Seguros del negocio',0],['otrosneg','Otros gastos del negocio',null]]};
 function ensureBizCats(x){if(x.profile==='particular')return;for(const t of ['ingreso','gasto']){const add=[];for(const [id,n,iva,only] of BIZ[t]){if(only&&only!==x.profile)continue;if(!x.cats[t].some(c=>c.id===id))add.push({id,n,biz:true,iva})}x.cats[t]=add.concat(x.cats[t])}}
 let st, storageOK=true, memCopy=null;
-function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){storageOK=false;return memCopy}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st));storageOK=true}catch(e){storageOK=false;memCopy=JSON.parse(JSON.stringify(st))}}
+const SNAP='misfinanzas.copias';let loadProblem=false;
+function load(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){storageOK=false;return memCopy}if(raw==null)return null;try{return JSON.parse(raw)}catch(e){loadProblem=true;try{localStorage.setItem(KEY+'.danado','{"t":'+Date.now()+',"raw":'+JSON.stringify(raw)+'}')}catch(_){}return null}}
+function snaps(){try{const L=JSON.parse(localStorage.getItem(SNAP)||'[]');return Array.isArray(L)?L:[]}catch(e){return[]}}
+function snapshot(reason){if(!st||(!st.movs.length&&!st.pots.length&&!st.plan&&!st.clients.length))return;try{const L=snaps().filter(x=>!(reason==='diaria'&&x.r==='diaria'&&x.d===todayS()));L.unshift({t:Date.now(),d:todayS(),r:reason,data:JSON.stringify(st)});while(L.length>6)L.pop();localStorage.setItem(SNAP,JSON.stringify(L))}catch(e){try{localStorage.removeItem(SNAP)}catch(_){}}}
+function save(){const txt=JSON.stringify(st);try{localStorage.setItem(KEY,txt);storageOK=true}catch(e){try{localStorage.removeItem(SNAP);localStorage.setItem(KEY,txt);storageOK=true}catch(e2){storageOK=false;memCopy=JSON.parse(txt)}}}
+const isDate=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);
+const cleanStr=(x,n)=>String(x==null?'':x).slice(0,n||200);
+const cleanNum=x=>{const v=+x;return isFinite(v)&&v>=0&&v<1e9?r2(v):0};
 function fix(s){const b=blank(),old=!!s&&!('onboarded' in s);s=Object.assign(b,s||{});if(old)s.onboarded=true;if(!s.seen||!Array.isArray(s.seen.m)||!Array.isArray(s.seen.y))s.seen={m:[],y:[]};if(!['particular','autonomo','empresa'].includes(s.profile))s.profile='particular';s.tax=Object.assign({iva:21,irpf:'m130',is:'micro'},s.tax||{});s.adv=Object.assign(blank().adv,s.adv||{});if(!s.cats||!s.cats.gasto)s.cats=b.cats;['movs','pots','clients'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});return s}
 
+function sanitizeState(x){
+ x=fix(x);
+ for(const t of ['gasto','ingreso'])x.cats[t]=x.cats[t].filter(c=>c&&c.id&&c.n).map(c=>Object.assign(c,{id:cleanStr(c.id,40),n:cleanStr(c.n,60)}));
+ x.movs=x.movs.filter(m=>m&&TYPES[m.type]&&isDate(m.date)&&isFinite(+m.amt)&&+m.amt>0).map(m=>Object.assign(m,{id:cleanStr(m.id||uid(),40),amt:r2(+m.amt),note:cleanStr(m.note,200),rep:m.rep&&['no','d','w','m','y'].includes(m.rep.f)?{f:m.rep.f,n:Math.max(1,Math.min(99,m.rep.n|0||1)),until:isDate(m.rep.until)?m.rep.until:''}:{f:'no',n:1,until:''},skip:Array.isArray(m.skip)?m.skip.filter(isDate):[],iva:m.iva==null||m.iva===''?null:([21,10,4,0].includes(+m.iva)?+m.iva:null)}));
+ x.pots=x.pots.filter(p=>p&&p.id&&p.name).map(p=>Object.assign(p,{name:cleanStr(p.name,80),hz:HZK.includes(p.hz)?p.hz:'corto',kind:p.kind==='inversion'?'inversion':'ahorro',bal:isFinite(+p.bal)?r2(+p.bal):0,balDate:isDate(p.balDate)?p.balDate:todayS(),goal:cleanNum(p.goal),goalDate:isDate(p.goalDate)?p.goalDate:'',rate:isFinite(+p.rate)?+p.rate:0}));
+ if(x.plan){try{x.plan=sanitizePlan(x.plan)}catch(e){x.plan=null}}
+ x.clients=x.clients.filter(c=>c&&c.id&&Array.isArray(c.items));
+ x.seen.m=x.seen.m.filter(k=>typeof k==='string');x.seen.y=x.seen.y.map(String);
+ return x;
+}
+function sanitizePlan(pl){
+ if(!pl||typeof pl!=='object'||!Array.isArray(pl.items))throw new Error('plan');
+ const a=pl.advisor||{},t=pl.tax;
+ return{v:1,id:cleanStr(pl.id||uid(),40),client:cleanStr(pl.client,60),profile:['particular','autonomo','empresa'].includes(pl.profile)?pl.profile:'particular',date:isDate(pl.date)?pl.date:todayS(),intro:cleanStr(pl.intro,1500),
+  advisor:{name:cleanStr(a.name,80),org:cleanStr(a.org,80),phone:cleanStr(a.phone,30),email:cleanStr(a.email,120)},
+  tax:t?{iva:[21,10,4,0].includes(+t.iva)?+t.iva:21,irpf:['m130','ret15','ret7','none'].includes(t.irpf)?t.irpf:'m130',is:['micro','erd','nueva','general'].includes(t.is)?t.is:'micro'}:undefined,
+  example:!!pl.example,
+  items:pl.items.slice(0,30).filter(it=>it&&typeof it==='object').map(it=>({id:cleanStr(it.id||uid(),40),pid:prod(it.pid)?it.pid:'otro',hz:HZK.includes(it.hz)?it.hz:'corto',monthly:cleanNum(it.monthly),initial:cleanNum(it.initial),goal:cleanNum(it.goal),goalDate:isDate(it.goalDate)?it.goalDate:'',why:cleanStr(it.why,1500),name:cleanStr(it.name,80),ent:cleanStr(it.ent,80),text:cleanStr(it.text,1500)}))};
+}
 function seedDemo(s){
  const t=todayS(),y=+t.slice(0,4),m=+t.slice(5,7)-1;const md=(k,d)=>ymd(y,m+k,d);
  const start=md(-2,1),pre=addDays(start,-1);
@@ -506,6 +531,8 @@ const ADV_HASH='894c1c1b3a031461835bcaee9e60358ddc603ed8f75bccd60d3d366d739f8ae0
 const T0=todayS();
 const ui={view:'inicio',mode:'mes',py:+T0.slice(0,4),pm:+T0.slice(5,7)-1,cy:+T0.slice(0,4),cm:+T0.slice(5,7)-1,sel:T0,pending:null,draft:null,editId:null,editClient:null,preview:null,backTo:null,focus:null,calList:false,ob:0,wrap:null,wi:0};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
 const ICONS={inicio:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',apuntar:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',calendario:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',ahorro:'<path d="M5 20V14M12 20V9M19 20V4"/>',plan:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',clientes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.8 3.1 2.6 3.5 5.2"/>'};
 const navItems=()=>st.advisorMode?[['inicio','Inicio'],['apuntar','Apuntar'],['calendario','Calendario'],['ahorro','Ahorro'],['clientes','Clientes']]:[['inicio','Inicio'],['apuntar','Apuntar'],['calendario','Calendario'],['plan','Mi plan']];
@@ -523,18 +550,25 @@ function render(moveFocus){
  try{
   const f={inicio:vInicio,apuntar:vApuntar,calendario:vCal,ahorro:vAhorro,plan:vMiPlan,clientes:vClientes,ajustes:vAjustes,detalle:vDetalle,resumen:vResumen,resumenes:vResumenes,bienvenida:vBienvenida,impuestos:vImpuestos}[ui.view]||vInicio;
   app.innerHTML=banner()+f();
- }catch(e){app.innerHTML='<h1 tabindex="-1">Algo ha fallado</h1><p>'+esc(e.message)+'</p><button class="pri" data-act="go" data-v="inicio">Volver al inicio</button>';console.error(e)}
+ }catch(e){app.innerHTML='<h1 tabindex="-1">Algo ha fallado</h1><p>'+esc(e.message)+'</p><p>Tus datos siguen guardados. Si quieres, guarda una copia ahora.</p><div class="btns"><button class="pri" data-act="go" data-v="inicio">Volver al inicio</button><button data-act="bk-menu">Hacer una copia</button></div>';console.error(e)}
  renderNav();
  const ga=$('#go-ajustes');if(ui.view==='ajustes')ga.setAttribute('aria-current','page');else ga.removeAttribute('aria-current');
  document.title=(TITLES[ui.view]||'Inicio')+' · Mis Finanzas';
  if(ui.view==='apuntar')fillForm();
+ if(ui.view==='ajustes'){const ps=$('#persist-st');if(ps){try{navigator.storage.persisted().then(v=>{ps.textContent=v?'sí':'no (normal fuera de la pantalla de inicio)'}).catch(()=>{ps.textContent='no disponible'})}catch(e){ps.textContent='no disponible'}}}
  if(ui.focus){const el=document.getElementById(ui.focus);ui.focus=null;if(el){el.focus();return}}
  if(moveFocus){const h=$('#app h1');if(h)h.focus({preventScroll:false});window.scrollTo(0,0)}
 }
 function banner(){
  if(ui.view==='bienvenida'||ui.view==='resumen')return'';
  let h='';
+ if(ui.undo)h+='<div class="banner" role="region" aria-label="Deshacer"><p>Has borrado '+esc(ui.undo.label)+'.</p><button data-act="undo" id="undo-btn">Deshacer</button></div>';
  if(st.demo)h+='<div class="banner" role="region" aria-label="Aviso"><p>Estás viendo <b>datos de ejemplo</b>.</p><button data-act="demo-clear">Empezar con mis datos</button></div>';
+ if(ui.view==='inicio'){
+  if(isIOS&&!standalone&&!framed)h+='<p class="warn">Estás usando la app dentro de Safari. Para que tus datos no se borren, añádela a tu pantalla de inicio y ábrela siempre desde ese icono.</p>';
+  const old=!st.lastBackup||(D(todayS())-D(st.lastBackup))/DAY>30;
+  if(st.movs.length>=5&&old&&!(st.nagUntil&&st.nagUntil>todayS()))h+='<div class="banner" role="region" aria-label="Copia de seguridad"><p>'+(st.lastBackup?'Hace más de un mes que no guardas una copia de tus datos.':'Aún no has guardado ninguna copia de tus datos.')+' Guárdala por si pierdes o cambias de móvil.</p><button data-act="bk-menu">Hacer una copia</button><button data-act="nag-later">Ahora no</button></div>';
+ }
  if(!storageOK)h+='<p class="warn">Este navegador no deja guardar datos: lo que apuntes se perderá al cerrar. Abre la app desde el icono de tu pantalla de inicio.</p>';
  return h;
 }
@@ -570,7 +604,7 @@ function wrapBanner(){const w=pendingWrap();if(!w)return'';return '<div class="b
 function filingAlert(){
  if(st.profile==='particular')return'';const f=filingInfo();if(!f)return'';const e=qEstimate(f.y,f.q);if(!e.n)return'';
  const tot=Math.max(0,e.iva)+e.p130,det=[e.iva>0?'IVA '+eur(r2(e.iva)):'',e.p130?'IRPF '+eur(r2(e.p130)):''].filter(Boolean).join(' y ');
- return '<section class="alert" aria-labelledby="fa-t"><h2 id="fa-t">'+(f.open?'Toca presentar el '+f.q+'.º trimestre':'Pronto toca presentar el '+f.q+'.º trimestre')+'</h2><p style="margin:4px 0 12px">Plazo '+filingDates(f.q,f.y)+'. Estimado: '+eur(r2(tot))+(det?' ('+det+')':'')+(e.iva<0?'. El IVA sale a tu favor':'')+'. Confírmalo con tu gestoría.</p></section>';
+ return '<section class="alert" aria-labelledby="fa-t"><h2 id="fa-t">'+(f.open?'Toca presentar el '+f.q+'.º trimestre':'Pronto toca presentar el '+f.q+'.º trimestre')+'</h2><p style="margin:4px 0 12px">Plazo '+filingDates(f.q,f.y)+'. '+(tot>0?'Estimado: '+eur(r2(tot))+(det?' ('+det+')':''):'Según lo apuntado, no te sale nada a pagar')+(e.iva<0?'. El IVA sale a tu favor: '+eur(r2(-e.iva)):'')+'. Confírmalo con tu gestoría.</p></section>';
 }
 function taxCard(){
  if(st.profile==='particular')return'';const td=todayS(),y=+td.slice(0,4),mo=+td.slice(5,7)-1,t=monthTax(y,mo);
@@ -754,7 +788,7 @@ function potCard(p){
  let h='<article class="card pot" aria-labelledby="pt-'+esc(p.id)+'"><h3 id="pt-'+esc(p.id)+'" tabindex="-1">'+esc(p.name)+'</h3>';
  const sub=[TYPES[p.kind],pr&&pr.id!=='otro'?pr.ent+' · '+pr.name:p.ent].filter(Boolean).join(' · ');
  h+='<p class="hint" style="margin:0">'+esc(sub)+'</p><p class="bal">'+eur(b)+'</p>';
- if(g){const pc=Math.min(100,b/g*100);h+='<p style="margin:0 0 4px">'+pct(pc)+' de '+eur(g)+(p.goalDate?' para '+fMonthYear(p.goalDate):'')+'</p><div class="meter" aria-hidden="true"><i style="width:'+pc.toFixed(1)+'%"></i></div>'}
+ if(g){const pc=Math.min(100,b/g*100);h+='<p style="margin:0 0 4px">'+pct(pc)+' de '+eur(g)+(p.goalDate?' para '+esc(fMonthYear(p.goalDate)):'')+'</p><div class="meter" aria-hidden="true"><i style="width:'+pc.toFixed(1)+'%"></i></div>'}
  h+='<p style="margin:10px 0 0">'+(c>0?'Aportas '+eur(c)+' al mes. ':'Sin aportación periódica. ')+(g?(b>=g?'Objetivo cumplido.':k===null?'':'Llegas en '+fMonthYear(inMonths(k))+(p.goalDate&&inMonths(k)>p.goalDate?', más tarde de lo previsto':'')+'.'):'')+(+p.rate?' Con un '+String(p.rate).replace('.',',')+' % anual estimado, no garantizado.':'')+'</p>';
  if(g&&b<g){const mx=Math.max(500,Math.ceil(c*3/50)*50),v=Math.round(c/5)*5;h+='<details><summary>Simular otra aportación</summary><label for="sl-'+esc(p.id)+'">Aportación al mes</label><input type="range" id="sl-'+esc(p.id)+'" data-pot="'+esc(p.id)+'" min="0" max="'+mx+'" step="5" value="'+v+'" aria-valuetext="'+eur(v)+' al mes" aria-describedby="so-'+esc(p.id)+'"><output id="so-'+esc(p.id)+'" for="sl-'+esc(p.id)+'" style="display:block">'+sim(p,v)+'</output></details>'}
  h+='<div class="acts"><button class="opt" data-act="pot-menu" data-id="'+esc(p.id)+'" aria-label="Opciones de '+esc(p.name)+'">Opciones</button></div></article>';
@@ -775,7 +809,7 @@ function prodBlock(it){
  const amt=[+it.monthly?eur(+it.monthly)+' al mes':'',+it.initial?eur(+it.initial)+' al empezar':''].filter(Boolean).join(' y ');
  let h='<details class="prod"><summary><span><b>'+esc(itemName(it))+'</b>'+(amt?'<span class="sub">'+esc(amt)+'</span>':'')+'</span></summary>';
  if(p.tag)h+='<span class="tag">'+esc(p.tag)+'</span>';
- if(+it.goal)h+='<p style="margin-top:8px">Objetivo: '+eur(+it.goal)+(it.goalDate?' para '+fMonthYear(it.goalDate):'')+'.</p>';
+ if(+it.goal)h+='<p style="margin-top:8px">Objetivo: '+eur(+it.goal)+(it.goalDate?' para '+esc(fMonthYear(it.goalDate)):'')+'.</p>';
  if(it.why)h+='<p><b>Por qué lo hemos elegido.</b> '+esc(it.why)+'</p>';
  const how=it.pid==='otro'?it.text:(p.frase+' '+p.como);
  if(how&&how.trim())h+='<p><b>Cómo funciona.</b> '+esc(how)+'</p>';
@@ -864,12 +898,13 @@ function vAjustes(){
  h+='<details><summary>Mis categorías</summary>';
  for(const t of ['gasto','ingreso'])h+='<h3 style="margin-top:12px">De '+t+'</h3><ul class="list">'+st.cats[t].map(c=>'<li><div class="t"><b>'+esc(c.n)+'</b></div><button class="opt" data-act="cat-menu" data-t="'+t+'" data-id="'+esc(c.id)+'" aria-label="Opciones de '+esc(c.n)+'">Opciones</button></li>').join('')+'</ul><button data-act="cat-add" data-t="'+t+'">Añadir categoría de '+t+'</button>';
  h+='</details>';
- h+='<h2>Copia de seguridad</h2><p>Tus datos están solo en este móvil. Guarda una copia por si cambias de teléfono.</p>'+(st.lastBackup?'<p class="hint">Última copia: '+esc(fDate(st.lastBackup))+'.</p>':'')+'<div class="btns"><button data-act="bk-menu">Hacer una copia</button><button data-act="bk-import">Recuperar una copia</button></div>';
+ h+='<h2>Copia de seguridad</h2><p>Tus datos están solo en este móvil. Guarda una copia por si cambias de teléfono.</p>'+(st.lastBackup?'<p class="hint">Última copia: '+esc(fDate(st.lastBackup))+'.</p>':'')+'<div class="btns"><button data-act="bk-menu">Hacer una copia</button><button data-act="bk-import">Recuperar una copia</button><button data-act="snap-menu">Copias automáticas</button></div>';
+ h+='<h2>Privacidad</h2><p>Todo lo que apuntas se guarda solo en este móvil. La app no tiene servidor, cuentas, publicidad ni estadísticas: no envía tus datos a nadie, tampoco a tu asesor.</p><p>Solo sale algo del móvil cuando tú lo decides: al compartir una copia o al escribir a tu asesor.</p><p class="hint">La app se descarga desde GitHub Pages, que, como cualquier web, registra la dirección IP de quien la abre. Almacenamiento protegido: <span id="persist-st">comprobando…</span>.</p>';
  h+='<h2>Ayuda</h2><div class="btns"><button data-act="ob-replay">Ver la guía de bienvenida</button></div>';
  if(st.advisorMode)h+='<h2>Modo asesor</h2><p class="hint">Tus datos de contacto salen en los planes que envías.</p><label for="s-aname">Tu nombre como asesor</label><input id="s-aname" data-a="name" value="'+esc(st.adv.name)+'"><label for="s-aorg">Entidad</label><input id="s-aorg" data-a="org" value="'+esc(st.adv.org)+'" placeholder="Por ejemplo, OVB Murcia"><label for="s-aph">Teléfono</label><input id="s-aph" data-a="phone" type="tel" value="'+esc(st.adv.phone)+'"><label for="s-aem">Correo</label><input id="s-aem" data-a="email" type="email" value="'+esc(st.adv.email)+'"><div class="btns">'+(st.demo?'':'<button data-act="demo-load">Cargar datos de ejemplo</button>')+'<button data-act="adv-lock">Salir del modo asesor</button></div>';
  h+='<h2>Borrar datos</h2><div class="btns"><button class="danger" data-act="wipe">Borrar todos mis datos</button></div>';
  if(!st.advisorMode)h+='<p style="margin-top:28px"><button class="link" data-act="adv-unlock">Acceso para asesores</button></p>';
- return h+'<p class="hint" style="margin-top:16px">Mis Finanzas · versión 1.2</p>';
+ return h+'<p class="hint" style="margin-top:16px">Mis Finanzas · versión 1.3</p>';
 }
 
 /* ============ vista: bienvenida ============ */
@@ -900,7 +935,7 @@ function wrapCards(w){
  C.push({t:isY?'Tu '+w.y+' en Mis Finanzas':'Así ha ido tu '+MES[w.m],big:'',p:(st.name?st.name+', aquí':'Aquí')+' tienes lo que ha pasado con tu dinero '+per+'. '+cap(per)+' hubo '+D.count+(D.count===1?' movimiento.':' movimientos.')});
  C.push({t:'Han entrado',big:eur(D.R.ingreso),p:'Y han salido '+eur(D.R.gasto)+' en gastos.'});
  const diff=D.apart-D.papart;
- C.push({t:'Has apartado para tu futuro',big:eur(D.apart),p:(D.R.ingreso>0?'El '+pct(D.rate)+' de lo que entró. ':'')+(D.hasPrev?(Math.abs(diff)<0.5?'Lo mismo que '+prevName+'.':diff>0?eur(diff)+' más que '+prevName+'.':eur(-diff)+' menos que '+prevName+'.'):'')});
+ C.push({t:'Has apartado para tu futuro',big:eur(D.apart),p:D.apart<=0?(advContact()?'Esta vez no has apartado nada. Tu asesor puede ayudarte a empezar con poco.':'Esta vez no has apartado nada.'):(D.R.ingreso>0?'El '+pct(D.rate)+' de lo que entró. ':'')+(D.hasPrev?(Math.abs(diff)<0.5?'Lo mismo que '+prevName+'.':diff>0?eur(diff)+' más que '+prevName+'.':eur(-diff)+' menos que '+prevName+'.'):'')});
  if(st.profile!=='particular'){const tx=isY?yearTax(w.y):monthTax(w.y,w.m);if(tx.n)C.push({t:'Para Hacienda',big:eur(r2(tx.reserve)),p:[tx.ivaNet>0?'IVA '+eur(r2(tx.ivaNet)):'',tx.irpf?'IRPF '+eur(r2(tx.irpf)):'',tx.is?'Sociedades '+eur(r2(tx.is)):''].filter(Boolean).join(', ')+'. Tu negocio ganó '+signedEur(r2(tx.benef))+' y, después de impuestos, '+signedEur(r2(tx.own))+'.'})}
  if(D.cats.length)C.push({t:'Donde más has gastado',big:catName('gasto',D.cats[0][0])||'Otros gastos',p:eur(D.cats[0][1])+' en '+D.topCount+(D.topCount===1?' apunte.':' apuntes.')+(D.cats[1]?' Le sigue '+(catName('gasto',D.cats[1][0])||'Otros gastos')+', con '+eur(D.cats[1][1])+'.':'')});
  if(D.big)C.push({t:'Tu gasto más grande',big:eur(D.big[1].amt),p:movTitle(D.big[1])+', el '+fDay(D.big[0])+'.'});
@@ -976,7 +1011,6 @@ const b64e=s=>{const b=new TextEncoder().encode(s);let bin='';for(let i=0;i<b.le
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s+/g,'')),c=>c.charCodeAt(0)));
 const planCode=pl=>'MFPLAN1:'+b64e(JSON.stringify(pl));
 function decodeAny(txt){txt=String(txt||'').trim();if(!txt)throw new Error('vacío');const i=txt.indexOf('MFPLAN1:');if(i>=0){const code=txt.slice(i+8).match(/^[A-Za-z0-9+/=\s]+/);return{kind:'plan',data:JSON.parse(b64d(code?code[0]:''))}}const o=JSON.parse(txt);if(o&&o.kind==='mf-plan')return{kind:'plan',data:o.plan};if(o&&o.kind==='mf-backup')return{kind:'backup',data:o.data};if(o&&o.movs)return{kind:'backup',data:o};throw new Error('formato')}
-const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
 function download(name,text){if(framed)return false;try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return true}catch(e){return false}}
 async function copyText(text,what){try{await navigator.clipboard.writeText(text);say(what+' copiado. Pégalo donde quieras.');infoD('Copiado',what+' está en el portapapeles. Pégalo en WhatsApp, en un correo o en tus notas.')}catch(e){dialog({title:'Copia este texto',text:'No he podido copiarlo solo. Mantén pulsado el texto, selecciónalo todo y cópialo.',fields:[{k:'t',type:'textarea',label:what,value:text,ro:true}],ok:'Hecho',cancel:false,focusField:false})}}
 async function shareFile(name,text,title){
@@ -1011,7 +1045,7 @@ async function askImportPlan(){
  const v=await dialog({title:'Importar el plan de tu asesor',text:'Pega el mensaje o el código que te ha enviado, o elige el archivo.',fields:[{k:'code',type:'textarea',label:'Mensaje o código del plan'},{k:'file',type:'file',label:'Elegir archivo'}],ok:'Importar',
   validate:v=>{try{const r=decodeAny(v.file||v.code);if(r.kind!=='plan')return'Eso es una copia de seguridad, no un plan.'}catch(e){return'No reconozco ese código. Pídele a tu asesor que te lo envíe de nuevo.'}}});
  if(!v)return;
- const r=decodeAny(v.file||v.code);if(!r.data.id)r.data.id=uid();
+ const r=decodeAny(v.file||v.code);r.data=sanitizePlan(r.data);snapshot('antes de importar un plan');
  if(st.demo){const keep=st;st=fix(blank());st.name=keep.name;st.onboarded=keep.onboarded;st.adv=keep.adv;st.advisorMode=keep.advisorMode;st.clients=keep.clients}
  importPlan(r.data,{pots:true,movs:true});
  say('Plan importado. Ya tienes tus huchas y tus aportaciones.');ui.preview=null;
@@ -1026,9 +1060,17 @@ document.addEventListener('click',async e=>{
  await act(b.dataset.act,b.dataset);
 });
 function keepMeta(n,o){n.name=o.name;n.adv=o.adv;n.advisorMode=o.advisorMode;n.clients=o.clients;n.profile=o.profile;n.onboarded=true;return n}
+function setUndo(label){ui.undo={label,data:JSON.stringify(st),view:ui.view}}
 async function act(a,ds){
+ try{return await act0(a,ds)}catch(e){console.error(e);infoD('Algo ha fallado','No se ha podido completar. Tus datos no se han tocado. Si se repite, cuéntaselo a tu asesor.')}
+}
+async function act0(a,ds){
  const id=ds.id;
+ if(a!=='undo'&&!/-menu$/.test(a))ui.undo=null;
  switch(a){
+ case 'undo':{if(!ui.undo)break;const u=ui.undo;ui.undo=null;st=sanitizeState(JSON.parse(u.data));save();say('Deshecho: '+u.label+' vuelve a estar.');render(true);break}
+ case 'snap-menu':{const L=snaps();if(!L.length){infoD('Sin copias automáticas','Todavía no hay copias automáticas en este móvil. Se hace una cada día que abres la app y antes de cualquier cambio grande.');break}const v=await menu('Copias automáticas',L.map((x,i)=>({label:cap(fDay(x.d))+', '+(x.r==='diaria'?'copia del día':x.r),v:String(i)})));if(v==null)break;const x=L[+v];if(await confirmD('¿Volver a esta copia?','Tus datos volverán a como estaban: '+fDay(x.d)+', '+(x.r==='diaria'?'copia del día':x.r)+'. Antes guardo una copia de lo que tienes ahora.','Recuperar',true)){const nx=sanitizeState(JSON.parse(x.data));snapshot('antes de recuperar una copia automática');st=nx;st.onboarded=true;save();say('Datos recuperados.');go('inicio')}break}
+ case 'nag-later':st.nagUntil=addDays(todayS(),7);save();render(false);break;
  case 'go':go(ds.v);break;
  case 'mode':ui.mode=ds.m;render(false);$('[data-act=mode][data-m='+ui.mode+']').focus();break;
  case 'per-prev':ui.mode==='ano'?ui.py--:(ui.pm===0?(ui.pm=11,ui.py--):ui.pm--);render(false);$('[data-act=per-prev]').focus();say(period().label);break;
@@ -1043,7 +1085,7 @@ async function act(a,ds){
  case 'mov-cancel':ui.editId=null;ui.draft=null;render(true);break;
  case 'mov-menu':{const m=st.movs.find(x=>x.id===id);if(!m)break;const rec=m.rep&&m.rep.f!=='no';const it=[{label:'Editar',v:'mov-edit'}];if(rec&&ds.skip)it.push({label:'Quitar solo el '+fDay(ds.d),v:'mov-skip'});it.push({label:rec?'Borrar todas sus fechas':'Borrar',v:'mov-del',danger:true});const v=await menu(movTitle(m)+', '+eur(m.amt),it);if(v)await act(v,{id,d:ds.d});break}
  case 'mov-edit':{const m=st.movs.find(x=>x.id===id);if(!m)break;ui.editId=id;ui.draft=draftFrom(m);ui.focus='f-amt';go('apuntar',false);say('Editando '+movTitle(m)+'.');break}
- case 'mov-del':{const m=st.movs.find(x=>x.id===id);if(!m)break;const rec=m.rep&&m.rep.f!=='no';if(await confirmD('¿Borrar «'+movTitle(m)+'»?',rec?'Se borran todas sus fechas, pasadas y futuras. Para quitar solo un día, usa «Quitar solo esa fecha» en el calendario.':'Se borrará este apunte.','Borrar',true)){st.movs=st.movs.filter(x=>x.id!==id);if(ui.editId===id){ui.editId=null;ui.draft=null}save();say('Borrado.');ui.focus=ui.view==='calendario'?(ui.calList?null:'sel-h'):'last-h';render(false)}break}
+ case 'mov-del':{const m=st.movs.find(x=>x.id===id);if(!m)break;const rec=m.rep&&m.rep.f!=='no';if(await confirmD('¿Borrar «'+movTitle(m)+'»?',rec?'Se borran todas sus fechas, pasadas y futuras. Para quitar solo un día, usa «Quitar solo esa fecha» en el calendario.':'Se borrará este apunte.','Borrar',true)){setUndo('«'+movTitle(m)+'»');st.movs=st.movs.filter(x=>x.id!==id);if(ui.editId===id){ui.editId=null;ui.draft=null}save();say('Borrado. Puedes deshacerlo con el botón de arriba.');ui.focus=ui.view==='calendario'?(ui.calList?null:'sel-h'):'last-h';render(false)}break}
  case 'mov-skip':{const m=st.movs.find(x=>x.id===id);if(!m)break;(m.skip=m.skip||[]).push(ds.d);save();say('Quitado solo el '+fDay(ds.d)+'. El resto sigue igual.');ui.focus=ui.calList?null:'sel-h';render(false);break}
  case 'cal-prev':ui.cm===0?(ui.cm=11,ui.cy--):ui.cm--;render(false);$('[data-act=cal-prev]').focus();say(cap(MES[ui.cm])+' de '+ui.cy);break;
  case 'cal-next':ui.cm===11?(ui.cm=0,ui.cy++):ui.cm++;render(false);$('[data-act=cal-next]').focus();say(cap(MES[ui.cm])+' de '+ui.cy);break;
@@ -1055,7 +1097,7 @@ async function act(a,ds){
  case 'pot-edit':potDialog(potOf(id));break;
  case 'pot-bal':{const p=potOf(id);if(!p)break;const v=await dialog({title:'Saldo de '+p.name,text:'Pon lo que tienes hoy en esta hucha. A partir de ahí se suman tus aportaciones.',fields:[{k:'bal',label:'Saldo actual (€)',mode:'decimal',value:String(potBal(p)).replace('.',',')}],ok:'Guardar',validate:v=>isFinite(num(v.bal))?null:'Escribe una cantidad.'});if(v){p.bal=r2(num(v.bal));p.balDate=todayS();p.balAt=Date.now();save();say('Saldo actualizado: '+eur(p.bal)+'.');ui.focus='pt-'+p.id;render(false)}break}
  case 'pot-add':{const p=potOf(id);if(!p)break;ui.editId=null;ui.draft=blankDraft();ui.draft.type=p.kind;ui.draft.pot=p.id;ui.draft.note='Aportación a '+p.name;ui.focus='f-amt';go('apuntar',false);break}
- case 'pot-del':{const p=potOf(id);if(!p)break;if(await confirmD('¿Borrar la hucha «'+p.name+'»?','Las aportaciones apuntadas se quedan, pero sin hucha.','Borrar',true)){st.pots=st.pots.filter(x=>x.id!==id);st.movs.forEach(m=>{if(m.pot===id)m.pot=''});save();say('Hucha borrada.');ui.focus='hz-'+p.hz;render(false)}break}
+ case 'pot-del':{const p=potOf(id);if(!p)break;if(await confirmD('¿Borrar la hucha «'+p.name+'»?','Las aportaciones apuntadas se quedan, pero sin hucha.','Borrar',true)){setUndo('la hucha «'+p.name+'»');st.pots=st.pots.filter(x=>x.id!==id);st.movs.forEach(m=>{if(m.pot===id)m.pot=''});save();say('Hucha borrada.');ui.focus='hz-'+p.hz;render(false)}break}
  case 'plan-import':askImportPlan();break;
  case 'ex-view':ui.preview=samplePlan();render(true);break;
  case 'prev-close':ui.preview=null;if(ui.backTo){ui.editClient=ui.backTo;ui.backTo=null}render(true);break;
@@ -1065,21 +1107,21 @@ async function act(a,ds){
  case 'cl-close':{const c=st.clients.find(x=>x.id===ui.editClient);if(c&&!c.intro&&c.client){c.intro=defIntro(c);save()}ui.editClient=null;render(true);break}
  case 'cl-view':{const c=st.clients.find(x=>x.id===id);if(!c)break;ui.preview=Object.assign({},c,{advisor:st.adv,intro:c.intro||defIntro(c)});ui.backTo=ui.editClient;ui.editClient=null;render(true);break}
  case 'cl-send':{const c=st.clients.find(x=>x.id===id);if(c){if(!c.intro&&c.client){c.intro=defIntro(c);save()}sendPlan(c)}break}
- case 'cl-del':{const c=st.clients.find(x=>x.id===id);if(c&&await confirmD('¿Borrar el plan de '+(c.client||'este cliente')+'?','Solo se borra de tu móvil. Si ya se lo enviaste, tu cliente lo conserva.','Borrar',true)){st.clients=st.clients.filter(x=>x.id!==id);save();render(true)}break}
+ case 'cl-del':{const c=st.clients.find(x=>x.id===id);if(c&&await confirmD('¿Borrar el plan de '+(c.client||'este cliente')+'?','Solo se borra de tu móvil. Si ya se lo enviaste, tu cliente lo conserva.','Borrar',true)){setUndo('el plan de '+(c.client||'tu cliente'));st.clients=st.clients.filter(x=>x.id!==id);save();render(true)}break}
  case 'pi-add':{const c=st.clients.find(x=>x.id===ui.editClient);if(!c)break;c.items.push({id:uid(),pid:'isp-toppias',hz:'largo',monthly:'',initial:'',goal:'',goalDate:'',why:prod('isp-toppias').uso});save();ui.focus='pi-'+(c.items.length-1)+'-pid';render(false);say('Producto añadido.');break}
  case 'pi-del':{const c=st.clients.find(x=>x.id===ui.editClient);if(!c)break;c.items.splice(+ds.i,1);save();ui.focus='pi-add';render(false);say('Producto quitado.');break}
  case 'cat-menu':{const t=ds.t,c=st.cats[t].find(x=>x.id===id);if(!c)break;const v=await menu(c.n,[{label:'Renombrar',v:'cat-ren'},{label:'Borrar',v:'cat-del',danger:true}]);if(v)await act(v,{id,t});break}
  case 'cat-add':{const t=ds.t;const v=await dialog({title:'Nueva categoría de '+t,fields:[{k:'n',label:'Nombre'}],ok:'Añadir',validate:v=>v.n.trim()?null:'Escribe un nombre.'});if(v){st.cats[t].splice(st.cats[t].length-1,0,{id:'c'+uid(),n:v.n.trim()});save();render(false)}break}
  case 'cat-ren':{const t=ds.t,c=st.cats[t].find(x=>x.id===id);if(!c)break;const v=await dialog({title:'Renombrar «'+c.n+'»',fields:[{k:'n',label:'Nuevo nombre',value:c.n}],ok:'Guardar',validate:v=>v.n.trim()?null:'Escribe un nombre.'});if(v){c.n=v.n.trim();save();render(false)}break}
- case 'cat-del':{const t=ds.t,l=st.cats[t];if(l.length<=1){infoD('No se puede','Tiene que quedar al menos una categoría.');break}const c=l.find(x=>x.id===id);const rest=l.filter(x=>x.id!==id);const to=rest.find(x=>x.id===(t==='gasto'?'otrosg':'otrosi'))||rest[rest.length-1];if(await confirmD('¿Borrar «'+c.n+'»?','Sus apuntes pasarán a «'+to.n+'».','Borrar',true)){st.movs.forEach(m=>{if(m.type===t&&m.cat===id)m.cat=to.id});st.cats[t]=rest;save();render(false)}break}
+ case 'cat-del':{const t=ds.t,l=st.cats[t];if(l.length<=1){infoD('No se puede','Tiene que quedar al menos una categoría.');break}const c=l.find(x=>x.id===id);const rest=l.filter(x=>x.id!==id);const to=rest.find(x=>x.id===(t==='gasto'?'otrosg':'otrosi'))||rest[rest.length-1];if(await confirmD('¿Borrar «'+c.n+'»?','Sus apuntes pasarán a «'+to.n+'».','Borrar',true)){setUndo('la categoría «'+c.n+'»');st.movs.forEach(m=>{if(m.type===t&&m.cat===id)m.cat=to.id});st.cats[t]=rest;save();render(false)}break}
  case 'bk-menu':{const txt=backupText(),fn='mis-finanzas-copia-'+todayS()+'.json';await menu('Hacer una copia',[
    {label:'Compartir el archivo (WhatsApp, correo o Archivos)',v:'share',run:()=>{shareFile(fn,txt,'Copia de Mis Finanzas').then(ok=>{if(ok){markBackup();render(false)}else{say('Compartir no está disponible aquí.');copyText(txt,'La copia');markBackup()}})}},
    {label:'Copiar como texto',v:'copy',run:()=>{copyText(txt,'La copia');markBackup()}},
    {label:'Descargar el archivo',v:'file',run:()=>{if(download(fn,txt)){markBackup();say('Copia descargada.')}else{copyText(txt,'La copia');markBackup()}}}]);break}
- case 'bk-import':{const v=await dialog({title:'Recuperar una copia',text:'Esto sustituye todos los datos de este móvil por los de la copia.',fields:[{k:'file',type:'file',label:'Elegir archivo de copia'},{k:'code',type:'textarea',label:'O pega aquí el texto de la copia'}],ok:'Recuperar',danger:true,validate:v=>{try{const r=decodeAny(v.file||v.code);if(r.kind!=='backup')return'Eso es un plan, no una copia. Impórtalo desde Mi plan.'}catch(e){return'No reconozco esa copia.'}}});if(v){st=fix(decodeAny(v.file||v.code).data);st.onboarded=true;save();say('Copia recuperada.');go('inicio')}break}
- case 'demo-clear':if(await confirmD('¿Empezar con tus datos?','Se borran los datos de ejemplo. Tus categorías y planes de clientes se quedan.','Empezar')){st=keepMeta(fix(blank()),st);save();say('Listo. Empieza apuntando tu primer ingreso o gasto.');ui.focus='q';go('inicio',false)}break;
- case 'demo-load':if(await confirmD('¿Cargar datos de ejemplo?','Se sustituyen tus apuntes y huchas actuales. Haz antes una copia si quieres conservarlos.','Cargar',true)){st=keepMeta(seedDemo(fix(blank())),st);save();go('inicio')}break;
- case 'wipe':if(await confirmD('¿Borrar todos tus datos?','Se borra todo lo de este móvil: apuntes, huchas, plan y ajustes. No se puede deshacer.','Borrar todo',true)){st=fix(blank());save();ui.ob=0;say('Datos borrados.');go('inicio')}break;
+ case 'bk-import':{const v=await dialog({title:'Recuperar una copia',text:'Esto sustituye todos los datos de este móvil por los de la copia.',fields:[{k:'file',type:'file',label:'Elegir archivo de copia'},{k:'code',type:'textarea',label:'O pega aquí el texto de la copia'}],ok:'Recuperar',danger:true,validate:v=>{try{const r=decodeAny(v.file||v.code);if(r.kind!=='backup')return'Eso es un plan, no una copia. Impórtalo desde Mi plan.'}catch(e){return'No reconozco esa copia.'}}});if(v){const nx=sanitizeState(decodeAny(v.file||v.code).data);snapshot('antes de recuperar una copia');st=nx;st.onboarded=true;save();say('Copia recuperada.');go('inicio')}break}
+ case 'demo-clear':if(await confirmD('¿Empezar con tus datos?','Se borran los datos de ejemplo. Tus categorías y planes de clientes se quedan.','Empezar')){snapshot('antes de empezar de cero');st=keepMeta(fix(blank()),st);save();say('Listo. Empieza apuntando tu primer ingreso o gasto.');ui.focus='q';go('inicio',false)}break;
+ case 'demo-load':if(await confirmD('¿Cargar datos de ejemplo?','Se sustituyen tus apuntes y huchas actuales. Haz antes una copia si quieres conservarlos.','Cargar',true)){snapshot('antes de cargar el ejemplo');st=keepMeta(seedDemo(fix(blank())),st);save();go('inicio')}break;
+ case 'wipe':if(await confirmD('¿Borrar todos tus datos?','Se borra todo lo de este móvil: apuntes, huchas, plan, ajustes y copias automáticas. No se puede deshacer.','Borrar todo',true)){try{Object.keys(localStorage).filter(k=>k.indexOf('misfinanzas')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}st=fix(blank());save();ui.ob=0;say('Datos borrados.');go('inicio')}break;
  case 'adv-unlock':{const v=await dialog({title:'Acceso para asesores',text:'Escribe tu código de asesor.',fields:[{k:'c',label:'Código',type:'password',mode:'numeric'}],ok:'Entrar'});if(!v)break;let ok=false;try{ok=(await sha(String(v.c).replace(/\s+/g,'')))===ADV_HASH}catch(e){}if(ok){st.advisorMode=true;save();say('Modo asesor activado.');go('clientes')}else infoD('Código incorrecto','Ese código no es válido.');break}
  case 'adv-lock':if(await confirmD('¿Salir del modo asesor?','Tus planes de clientes se quedan guardados. Para volver necesitarás tu código.','Salir')){st.advisorMode=false;save();ui.editClient=null;ui.preview=null;go('inicio')}break;
  case 'ob-next':{if(ui.ob===1){const n=$('#ob-name');if(n)st.name=n.value.trim();const r=$('input[name=ob-prof]:checked');if(r)st.profile=r.value;ensureBizCats(st);save()}ui.ob=Math.min(3,(ui.ob||0)+1);render(true);break}
@@ -1156,14 +1198,17 @@ document.addEventListener('input',onField);
 document.addEventListener('change',e=>{const t=e.target;if(t&&(t.type==='checkbox'||t.type==='radio'||t.tagName==='SELECT'))onField(e)});
 
 /* ============ arranque ============ */
-st=fix(load());
-save();
+st=sanitizeState(load());
+if(!loadProblem)save();
+snapshot('diaria');
+window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{st=sanitizeState(JSON.parse(e.newValue));render(false)}catch(_){}}});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 ui.view=allowed(location.hash.slice(1)||'inicio');
 render(false);
+if(loadProblem)infoD('No he podido leer tus datos','Los datos guardados en este móvil están dañados. Los he apartado sin borrarlos. Prueba en Ajustes, «Copias automáticas» o «Recuperar una copia».');
 setTimeout(()=>{if(ui.view!=='inicio')return;const msgs=[],L=importantSoon();if(L.length)msgs.push('Recuerda: '+L.map(([d,m])=>movTitle(m)+', '+eur(m.amt)+', '+whenTxt(d)).join('; ')+'.');const w=pendingWrap();if(w)msgs.push('Ya tienes tu resumen de '+wrapName(w)+'.');if(msgs.length)say(msgs.join(' '))},1200);
-window.__mf={parse,occ,totals,potBal,planCode,sha,monthTax,qEstimate,taxSum,yearTax,st:()=>st,ui};
+window.__mf={snaps,sanitizeState,sanitizePlan,parse,occ,totals,potBal,planCode,sha,monthTax,qEstimate,taxSum,yearTax,st:()=>st,ui};
 }
 </script>
 </body>
