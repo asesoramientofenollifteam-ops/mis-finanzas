@@ -26,6 +26,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--ink:#f2f2f2;--mute:#a9a9a9;--line:#2a2a2a;--soft:#111;--fbg:#05140c;--fink:#b8f5d0;--fline:#b8f5d0;--bar:#b8f5d0;--track:#262626;--focus:#b8f5d0;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#000;--ink:#f2f2f2;--mute:#a9a9a9;--line:#2a2a2a;--soft:#111;--fbg:#05140c;--fink:#b8f5d0;--fline:#b8f5d0;--bar:#b8f5d0;--track:#262626;--focus:#b8f5d0;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 h1,h2,h3,.big,.num{font-family:"Space Grotesk",Inter,system-ui,-apple-system,sans-serif;font-weight:700;letter-spacing:-.01em}
@@ -39,7 +40,7 @@ a{color:inherit}
 .brand{font:700 17px "Space Grotesk",Inter,sans-serif;display:flex;align-items:center;gap:8px;text-decoration:none}
 .brand i{display:inline-flex;gap:2px;align-items:flex-end;height:18px}.brand i b{width:4px;background:var(--ink);border-radius:1px}
 main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) calc(96px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-right))}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));padding:4px max(4px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;text-decoration:none;font-size:13px;color:var(--mute);border-radius:12px}
 .tabs a svg{width:24px;height:24px}
 .tabs a[aria-current=page]{color:var(--ink);font-weight:600}
@@ -142,6 +143,34 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .dlg h2{margin-top:0}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:12px 0}
 .check input{flex:none;margin-top:2px}
+.kick{display:block;font:600 16px Inter,system-ui,sans-serif;color:var(--mute);letter-spacing:0;margin:0 0 4px}
+.alert{border:2px solid var(--ink);border-radius:18px;padding:12px 16px 4px;margin:14px 0}
+.alert h2{margin:0;font-size:19px}
+.list>li{flex-wrap:wrap}
+.opt{min-height:44px;padding:8px 14px;font-size:15px;border-color:var(--line)}
+.list .t .meter{max-width:240px}
+.menu{display:grid;gap:8px}
+.menu button{width:100%;justify-content:flex-start}
+.plain{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.row-btn{width:100%;justify-content:flex-start}
+.sub{display:block;font:400 15px Inter,sans-serif;color:var(--mute);letter-spacing:0}
+.hzh .sub{display:inline;margin-left:6px}
+details.prod summary{padding:8px 0}
+details.prod h4{font:600 16px Inter,sans-serif;margin:14px 0 4px}
+.onb{padding-top:8px}
+.onb h1{margin-bottom:12px}
+.story{min-height:calc(100svh - 150px);border-radius:28px;padding:28px 22px;display:flex;flex-direction:column;justify-content:center;margin:4px 0 8px}
+.story.mint{background:var(--fbg);color:var(--fink);border:1px solid var(--fline)}
+.story.ink{background:var(--ink);color:var(--bg)}
+.story .kick{color:inherit;opacity:.8}
+.story h1{font-size:clamp(28px,8vw,40px)}
+.story .big{white-space:normal;overflow-wrap:anywhere;font-size:clamp(48px,15vw,84px);margin:14px 0 10px}
+.story-p{font-size:19px;line-height:1.45;max-width:30em}
+.story button,.story .btn{border-color:currentColor;color:inherit;background:transparent}
+.story.ink .pri{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.story.mint .pri{background:var(--fink);color:var(--fbg);border-color:var(--fink)}
+.story .link{color:inherit;align-self:flex-start}
+@media (prefers-reduced-motion:no-preference){.story{animation:rise .35s ease}@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
 @media (max-width:380px){.seg{grid-template-columns:repeat(2,minmax(0,1fr))}.trio b{font-size:18px}}
 @media (prefers-reduced-motion:no-preference){.meter i,.split i{transition:width .4s ease}}
 </style>
@@ -152,13 +181,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
   <a class="btn icon" href="#ajustes" id="go-ajustes" aria-label="Ajustes"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></a>
 </header>
 <main id="app"><p>Cargando…</p></main>
-<nav class="tabs" aria-label="Secciones">
-  <a href="#inicio" data-v="inicio"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Inicio</a>
-  <a href="#apuntar" data-v="apuntar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Apuntar</a>
-  <a href="#calendario" data-v="calendario"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</a>
-  <a href="#ahorro" data-v="ahorro"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V14M12 20V9M19 20V4"/></svg>Ahorro</a>
-  <a href="#plan" data-v="plan"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Plan</a>
-</nav>
+<nav class="tabs" id="nav" aria-label="Secciones"></nav>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
 <dialog id="dlg"></dialog>
 <input type="file" id="filein" accept=".json,.txt,application/json,text/plain" hidden>
@@ -268,11 +291,11 @@ const GLOS=[['PIAS','Plan Individual de Ahorro Sistemático. Un seguro de ahorro
 const KEY='misfinanzas.v1';
 const DEF_CATS={gasto:[['vivienda','Vivienda'],['suministros','Suministros'],['alimentacion','Alimentación'],['transporte','Transporte'],['ocio','Ocio'],['aprendizaje','Aprendizaje'],['salud','Salud y deporte'],['suscripciones','Suscripciones'],['seguros','Seguros'],['ropa','Ropa'],['regalos','Regalos'],['otrosg','Otros gastos']],ingreso:[['nomina','Nómina'],['comisiones','Comisiones'],['extras','Extras'],['otrosi','Otros ingresos']]};
 const SYN={vivienda:'alquiler|hipoteca|comunidad|piso|casa|ibi',suministros:'luz|agua|gas|internet|fibra|movil|telefono|electricidad|factura',alimentacion:'super|supermercado|mercadona|lidl|carrefour|aldi|compra|comida|fruteria|panaderia|alimentacion',transporte:'gasolina|gasoil|diesel|combustible|bus|autobus|metro|tranvia|taxi|uber|cabify|parking|aparcamiento|tren|renfe|peaje|itv|taller|coche',ocio:'ocio|cine|cena|cenar|restaurante|bar|copa|cerveza|cafe|concierto|fiesta|viaje|vacaciones|entrada|teatro|juego|salida',aprendizaje:'curso|libro|formacion|master|academia|clase|universidad|matricula|aprendizaje|udemy|apuntes',salud:'farmacia|medico|dentista|fisio|fisioterapeuta|gimnasio|gym|deporte|salud|optica|psicologo',suscripciones:'netflix|spotify|hbo|max|disney|prime|suscripcion|icloud|youtube|chatgpt|claude|app',seguros:'seguro|poliza',ropa:'ropa|zapatilla|zapato|camiseta|pantalon|zara|chaqueta',regalos:'regalo|cumpleanos|boda',nomina:'nomina|sueldo|salario|paga',comisiones:'comision',extras:'extra|bizum|venta|vendi|devolucion|premio'};
-const blank=()=>({v:1,demo:false,name:'',advisorMode:false,adv:{name:'',org:'',phone:'',email:''},cats:{gasto:DEF_CATS.gasto.map(([id,n])=>({id,n})),ingreso:DEF_CATS.ingreso.map(([id,n])=>({id,n}))},movs:[],pots:[],plan:null,clients:[],lastBackup:null});
+const blank=()=>({v:1,demo:false,onboarded:false,profile:'particular',seen:{m:[],y:[]},name:'',advisorMode:false,adv:{name:'',org:'',phone:'',email:''},cats:{gasto:DEF_CATS.gasto.map(([id,n])=>({id,n})),ingreso:DEF_CATS.ingreso.map(([id,n])=>({id,n}))},movs:[],pots:[],plan:null,clients:[],lastBackup:null});
 let st, storageOK=true, memCopy=null;
 function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){storageOK=false;return memCopy}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));storageOK=true}catch(e){storageOK=false;memCopy=JSON.parse(JSON.stringify(st))}}
-function fix(s){const b=blank();s=Object.assign(b,s||{});s.adv=Object.assign(blank().adv,s.adv||{});if(!s.cats||!s.cats.gasto)s.cats=b.cats;['movs','pots','clients'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});return s}
+function fix(s){const b=blank(),old=!!s&&!('onboarded' in s);s=Object.assign(b,s||{});if(old)s.onboarded=true;if(!s.seen||!Array.isArray(s.seen.m)||!Array.isArray(s.seen.y))s.seen={m:[],y:[]};if(!['particular','autonomo','empresa'].includes(s.profile))s.profile='particular';s.adv=Object.assign(blank().adv,s.adv||{});if(!s.cats||!s.cats.gasto)s.cats=b.cats;['movs','pots','clients'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});return s}
 
 function seedDemo(s){
  const t=todayS(),y=+t.slice(0,4),m=+t.slice(5,7)-1;const md=(k,d)=>ymd(y,m+k,d);
@@ -287,11 +310,12 @@ function seedDemo(s){
  mv('gasto',55,'alimentacion',sat,'Compra del súper',R('w')),mv('gasto',40,'transporte',md(-2,6),'Gasolina',R('w',2)),
  mv('gasto',35,'ocio',md(0,7),'Cena con amigos'),mv('gasto',9,'ocio',md(0,14),'Cine'),mv('gasto',28,'ocio',md(-1,20),'Concierto'),mv('gasto',49,'aprendizaje',md(-1,5),'Curso online'),mv('gasto',18,'aprendizaje',md(0,18),'Libro'),mv('gasto',40,'salud',md(-1,9),'Fisio'),mv('gasto',30,'regalos',md(0,21),'Regalo de cumpleaños'),mv('gasto',380,'seguros',md(1,15),'Seguro del coche',R('y')),
  mv('ahorro',150,'',md(-2,1),'Aportación al colchón',R('m'),'p-colchon'),mv('ahorro',50,'',md(-2,2),'Hucha del viaje',R('m'),'p-viaje'),mv('ahorro',75,'',md(-2,2),'Hucha del coche',R('m'),'p-coche'),mv('inversion',100,'',md(-2,5),'Aportación al PIAS',R('m'),'p-jubi')];
+ s.movs.forEach(m=>{if(['Alquiler','Luz','Internet y móvil','Seguro del coche'].includes(m.note))m.imp=true});
  s.demo=true;return s;
 }
 function samplePlan(){
  const t=todayS();
- return {v:1,id:'ejemplo',client:'Marta',date:t,advisor:{name:st.adv.name||'Tu asesor',org:st.adv.org,phone:st.adv.phone,email:st.adv.email},
+ return {v:1,id:'ejemplo',client:'Marta',profile:'particular',date:t,advisor:{name:st.adv.name||'Tu asesor',org:st.adv.org,phone:st.adv.phone,email:st.adv.email},
  intro:'Hola, Marta. Aquí tienes tu plan tal y como lo hablamos: qué producto usamos para cada objetivo, cuánto aportas y por qué lo hemos elegido. Si te surge cualquier duda, escríbeme.',
  items:[{id:'i1',pid:'avz-flex',hz:'corto',monthly:100,initial:1000,goal:5000,goalDate:'',why:'Es tu colchón: el dinero para imprevistos tiene que estar disponible desde el primer día y sin riesgo.'},
  {id:'i2',pid:'axa-asigna',hz:'medio',monthly:0,initial:3000,goal:8000,goalDate:ymd(+t.slice(0,4)+5,0,1),why:'Los 3.000 € que tenías parados en la cuenta se ponen a trabajar para el cambio de coche, sin perder la opción de sacarlos.'},
@@ -434,33 +458,44 @@ function repText(m,withStart){
 const describe=m=>TYPES[m.type]+' de '+eur(m.amt)+(m.type==='gasto'||m.type==='ingreso'?' en '+(catName(m.type,m.cat)||'sin categoría'):m.pot&&potOf(m.pot)?' a '+potOf(m.pot).name:'')+(m.note&&m.note!==movWhat(m)?', «'+m.note+'»':'')+', '+(m.date===todayS()?'hoy':fDay(m.date))+'. '+((m.rep&&m.rep.f!=='no')?repText(m)+'.':'');
 
 /* ============ interfaz: estado de pantalla ============ */
-const VIEWS=['inicio','apuntar','calendario','ahorro','plan','ajustes'];
-const TITLES={inicio:'Inicio',apuntar:'Apuntar',calendario:'Calendario',ahorro:'Ahorro',plan:'Plan',ajustes:'Ajustes'};
+const VIEWS=['inicio','apuntar','calendario','ahorro','plan','clientes','ajustes','detalle','resumen','resumenes','bienvenida'];
+const TITLES={inicio:'Inicio',apuntar:'Apuntar',calendario:'Calendario',ahorro:'Ahorro',plan:'Mi plan',clientes:'Clientes',ajustes:'Ajustes',detalle:'Detalle del mes',resumen:'Resumen',resumenes:'Mis resúmenes',bienvenida:'Bienvenida'};
+const ADV_ONLY=['ahorro','clientes'];
+const APP_URL='https://asesoramientofenollifteam-ops.github.io/mis-finanzas/';
+const ADV_HASH='894c1c1b3a031461835bcaee9e60358ddc603ed8f75bccd60d3d366d739f8ae0';
 const T0=todayS();
-const ui={view:'inicio',mode:'mes',py:+T0.slice(0,4),pm:+T0.slice(5,7)-1,cy:+T0.slice(0,4),cm:+T0.slice(5,7)-1,sel:T0,pending:null,draft:null,editId:null,editClient:null,preview:null,focus:null,calList:false};
+const ui={view:'inicio',mode:'mes',py:+T0.slice(0,4),pm:+T0.slice(5,7)-1,cy:+T0.slice(0,4),cm:+T0.slice(5,7)-1,sel:T0,pending:null,draft:null,editId:null,editClient:null,preview:null,backTo:null,focus:null,calList:false,ob:0,wrap:null,wi:0};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
-
-function go(v,focus){if(!VIEWS.includes(v))v='inicio';ui.view=v;if(location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){}}render(focus!==false)}
-window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS.includes(v)&&v!==ui.view){ui.view=v;render(true)}});
+const ICONS={inicio:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',apuntar:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',calendario:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',ahorro:'<path d="M5 20V14M12 20V9M19 20V4"/>',plan:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',clientes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.8 3.1 2.6 3.5 5.2"/>'};
+const navItems=()=>st.advisorMode?[['inicio','Inicio'],['apuntar','Apuntar'],['calendario','Calendario'],['ahorro','Ahorro'],['clientes','Clientes']]:[['inicio','Inicio'],['apuntar','Apuntar'],['calendario','Calendario'],['plan','Mi plan']];
+function renderNav(){
+ const n=$('#nav'),hide=ui.view==='bienvenida'||ui.view==='resumen';n.hidden=hide;if(hide)return;
+ const items=navItems(),cur=['detalle','resumenes'].includes(ui.view)?'inicio':ui.view;n.style.setProperty('--n',items.length);
+ n.innerHTML=items.map(([v,l])=>'<a href="#'+v+'" data-nav="'+v+'"'+(v===cur?' aria-current="page"':'')+'><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[v]+'</svg>'+l+'</a>').join('');
+}
+function allowed(v){if(!VIEWS.includes(v))v='inicio';if(!st.onboarded)return'bienvenida';if(!st.advisorMode&&ADV_ONLY.includes(v))v='plan';return v}
+function go(v,focus){v=allowed(v);ui.view=v;if(location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){}}render(focus!==false)}
+window.addEventListener('hashchange',()=>{const v=allowed(location.hash.slice(1));if(v!==ui.view){ui.view=v;render(true)}});
 
 function render(moveFocus){
  const app=$('#app');
  try{
-  const f={inicio:vInicio,apuntar:vApuntar,calendario:vCal,ahorro:vAhorro,plan:vPlan,ajustes:vAjustes}[ui.view];
+  const f={inicio:vInicio,apuntar:vApuntar,calendario:vCal,ahorro:vAhorro,plan:vMiPlan,clientes:vClientes,ajustes:vAjustes,detalle:vDetalle,resumen:vResumen,resumenes:vResumenes,bienvenida:vBienvenida}[ui.view]||vInicio;
   app.innerHTML=banner()+f();
  }catch(e){app.innerHTML='<h1 tabindex="-1">Algo ha fallado</h1><p>'+esc(e.message)+'</p><button class="pri" data-act="go" data-v="inicio">Volver al inicio</button>';console.error(e)}
- $$('.tabs a').forEach(a=>{if(a.dataset.v===ui.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ renderNav();
  const ga=$('#go-ajustes');if(ui.view==='ajustes')ga.setAttribute('aria-current','page');else ga.removeAttribute('aria-current');
- document.title=TITLES[ui.view]+' · Mis Finanzas';
+ document.title=(TITLES[ui.view]||'Inicio')+' · Mis Finanzas';
  if(ui.view==='apuntar')fillForm();
  if(ui.focus){const el=document.getElementById(ui.focus);ui.focus=null;if(el){el.focus();return}}
  if(moveFocus){const h=$('#app h1');if(h)h.focus({preventScroll:false});window.scrollTo(0,0)}
 }
 function banner(){
+ if(ui.view==='bienvenida'||ui.view==='resumen')return'';
  let h='';
- if(st.demo&&ui.view!=='plan')h+='<div class="banner" role="region" aria-label="Aviso"><p>Estás viendo <b>datos de ejemplo</b> para probar la app.</p><button data-act="demo-clear">Empezar con mis datos</button></div>';
- if(!storageOK)h+='<p class="warn">Este navegador no deja guardar datos: lo que apuntes se perderá al cerrar. Instala la app en tu pantalla de inicio (ver Ajustes).</p>';
+ if(st.demo)h+='<div class="banner" role="region" aria-label="Aviso"><p>Estás viendo <b>datos de ejemplo</b>.</p><button data-act="demo-clear">Empezar con mis datos</button></div>';
+ if(!storageOK)h+='<p class="warn">Este navegador no deja guardar datos: lo que apuntes se perderá al cerrar. Abre la app desde el icono de tu pantalla de inicio.</p>';
  return h;
 }
 
@@ -471,20 +506,46 @@ function period(){
  return{from,to,label:cap(MES[ui.pm])+' de '+ui.py,name:'en '+MES[ui.pm],cur:from.slice(0,7)===todayS().slice(0,7)};
 }
 function quickForm(){
- return '<div class="card soft" role="group" aria-labelledby="q-l"><label id="q-l" for="q" style="margin-top:0">Apunta un gasto o un ingreso</label><div class="row"><input id="q" type="text" enterkeyhint="done" autocomplete="off" autocapitalize="sentences" placeholder="12 euros en ocio, cena" aria-describedby="q-h"><button class="pri" data-act="q-go">Apuntar</button>'+(SR?'<button class="icon" data-act="mic" aria-label="Dictar con la voz"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>':'')+'</div><p class="hint" id="q-h" style="margin:8px 0 0">Escríbelo o díctalo con el micrófono del teclado. Ejemplos: «cobro nómina 1250 el día 28 cada mes», «50 al colchón».</p></div>'+pendingCard();
+ return '<div class="card soft" role="group" aria-labelledby="q-l"><label id="q-l" for="q" style="margin-top:0">Apunta un gasto o un ingreso</label><div class="row"><input id="q" type="text" enterkeyhint="done" autocomplete="off" autocapitalize="sentences" placeholder="12 euros en ocio, cena" aria-describedby="q-h"><button class="pri" data-act="q-go">Apuntar</button>'+(SR?'<button class="icon" data-act="mic" aria-label="Dictar con la voz"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>':'')+'</div><p class="hint" id="q-h" style="margin:8px 0 0">Escríbelo o díctalo con el micrófono del teclado. Por ejemplo: «20 euros gasolina».</p></div>'+pendingCard();
 }
 function pendingCard(){
  const p=ui.pending;if(!p)return'';
  const ok=p.amt!==null&&p.amt>0;
  return '<div class="card confirm" role="group" aria-labelledby="pc-t"><h2 id="pc-t" style="margin:0 0 6px;font-size:19px">'+(ok?'¿Lo apunto así?':'Me falta el importe')+'</h2><p id="pc-d">'+esc(ok?describe(p):'He entendido: '+TYPES[p.type].toLowerCase()+(p.cat?' en '+catName(p.type,p.cat):'')+'. Dime cuánto es o corrígelo en el formulario.')+'</p><div class="btns" style="margin-top:8px">'+(ok?'<button class="pri" id="pc-ok" data-act="pc-save">Guardar</button>':'')+'<button id="pc-fix" data-act="pc-fix">Corregir</button><button class="ghost" data-act="pc-cancel">Descartar</button></div></div>';
 }
+
+function importantSoon(){const td=todayS(),end=addDays(td,7),out=[];for(const m of st.movs){if(!m.imp)continue;for(const d of occ(m,td,end))out.push([d,m])}return out.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0)}
+const whenTxt=d=>{const td=todayS();return d===td?'hoy':d===addDays(td,1)?'mañana':'el '+fDay(d)};
+function alertsBlock(){const L=importantSoon();if(!L.length)return'';return '<section class="alert" aria-labelledby="al-t"><h2 id="al-t">Pagos importantes esta semana</h2><ul class="list">'+L.map(([d,m])=>'<li><div class="t"><b>'+esc(movTitle(m))+'</b><span>'+esc(cap(whenTxt(d)))+'</span></div><span class="amt">'+sign(m)+eur(m.amt)+'</span></li>').join('')+'</ul></section>'}
+const mkey=(y,m)=>y+'-'+p2(m+1);
+function hasData(from,to){const td=todayS();return st.movs.some(m=>occ(m,from,to).some(d=>d<=td))}
+function pendingWrap(){
+ const td=todayS(),cy=+td.slice(0,4),cm=+td.slice(5,7)-1;
+ if(cm===0){const py=cy-1;if(!st.seen.y.includes(String(py))&&hasData(py+'-01-01',py+'-12-31'))return{k:'y',y:py,m:null}}
+ const a=ym(cy,cm-1);if(!st.seen.m.includes(mkey(a[0],a[1]))&&hasData(ymd(a[0],a[1],1),ymd(a[0],a[1],31)))return{k:'m',y:a[0],m:a[1]};
+ return null;
+}
+const wrapName=w=>w.k==='y'?String(w.y):MES[w.m]+(w.y!==+todayS().slice(0,4)?' de '+w.y:'');
+function wrapBanner(){const w=pendingWrap();if(!w)return'';return '<div class="banner" role="region" aria-label="Resumen nuevo"><p><b>Ya tienes tu resumen de '+esc(wrapName(w))+'.</b> Mira cómo te ha ido.</p><button data-act="wr-open" data-k="'+w.k+'" data-y="'+w.y+'" data-m="'+(w.m==null?'':w.m)+'">Ver mi resumen</button></div>'}
 function vInicio(){
+ const td=todayS(),y=+td.slice(0,4),mo=+td.slice(5,7)-1;
+ const R=totals(ymd(y,mo,1),ymd(y,mo,31)).R,apart=R.ahorro+R.inversion,libre=R.ingreso-R.gasto-apart;
+ let h='<h1 tabindex="-1"><span class="kick">'+(st.name?'Hola, '+esc(st.name):'Hola')+'</span>'+cap(MES[mo])+'</h1>';
+ h+=alertsBlock()+wrapBanner();
+ h+='<section class="field" aria-labelledby="f-t"><h2 class="lbl" id="f-t" style="margin:0">Este mes llevas apartados</h2><p class="big">'+eur(apart)+'</p><p style="margin:0">'+(R.ingreso||R.gasto?'Has ingresado '+eur(R.ingreso)+' y gastado '+eur(R.gasto)+'. '+(libre>=0?'Te quedan '+eur(libre)+' libres.':'Has gastado '+eur(-libre)+' más de lo que ha entrado.'):'Todavía no hay nada apuntado este mes.')+'</p></section>';
+ h+=quickForm();
+ const al=importantSoon().map(x=>x[0]+x[1].id),up=[];for(const m of st.movs)for(const d of occ(m,addDays(td,1),addDays(td,14)))if(!al.includes(d+m.id))up.push([d,m]);
+ up.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
+ h+='<h2>Lo próximo</h2>'+(up.length?'<ul class="list">'+up.slice(0,3).map(([d,m])=>'<li><div class="t"><b>'+esc(movTitle(m))+'</b><span>'+esc(cap(whenTxt(d)))+'</span></div><span class="amt">'+sign(m)+eur(m.amt)+'</span></li>').join('')+'</ul>':'<p class="empty">Nada programado en las dos próximas semanas.</p>');
+ h+='<div class="btns"><button data-act="go" data-v="detalle">Detalle del mes</button><button data-act="go" data-v="resumenes">Mis resúmenes</button></div>';
+ return h;
+}
+function vDetalle(){
  const P=period(),T=totals(P.from,P.to),R=T.R,PP=T.P;
  const apart=R.ahorro+R.inversion,libre=R.ingreso-R.gasto-apart;
  const rate=R.ingreso>0?apart/R.ingreso*100:0;
- let h='<div class="per"><button class="icon" data-act="per-prev" aria-label="'+(ui.mode==='ano'?'Año anterior':'Mes anterior')+'">‹</button><h1 tabindex="-1"><small>Resumen</small>'+esc(P.label)+'</h1><button class="icon" data-act="per-next" aria-label="'+(ui.mode==='ano'?'Año siguiente':'Mes siguiente')+'">›</button></div>';
+ let h='<div class="per"><button class="icon" data-act="per-prev" aria-label="'+(ui.mode==='ano'?'Año anterior':'Mes anterior')+'">‹</button><h1 tabindex="-1"><small>Detalle</small>'+esc(P.label)+'</h1><button class="icon" data-act="per-next" aria-label="'+(ui.mode==='ano'?'Año siguiente':'Mes siguiente')+'">›</button></div>';
  h+='<div class="toggle" role="group" aria-label="Ver resumen por"><button data-act="mode" data-m="mes" aria-pressed="'+(ui.mode==='mes')+'">Mes</button><button data-act="mode" data-m="ano" aria-pressed="'+(ui.mode==='ano')+'">Año</button></div>';
- h+=quickForm();
  const segs=[['Gastos',R.gasto,'var(--fink)'],['Ahorro',R.ahorro,'color-mix(in srgb,var(--fink) 60%,transparent)'],['Inversión',R.inversion,'color-mix(in srgb,var(--fink) 30%,transparent)'],['Libre',Math.max(0,libre),'transparent']];
  const base=Math.max(R.ingreso,R.gasto+apart,1);
  h+='<section class="field" aria-labelledby="f-t"><h2 class="lbl" id="f-t" style="margin:0">Ahorrado e invertido '+esc(P.name)+'</h2><p class="big">'+eur(apart)+'</p><p style="margin:0">'+(R.ingreso>0?pct(rate)+' de lo que has ingresado':'Aún no hay ingresos apuntados')+(P.cur&&(PP.ahorro+PP.inversion)>0?'. Previsto hasta final de '+(ui.mode==='ano'?'año':'mes')+': '+eur(PP.ahorro+PP.inversion)+' más':'')+'.</p>';
@@ -501,14 +562,8 @@ function vInicio(){
   for(let i=0;i<12;i++){const t=totals(ymd(ui.py,i,1),ymd(ui.py,i,31)).R;h+='<tr><th scope="row" style="font-weight:600">'+cap(MES[i])+'</th><td>'+eur(t.ingreso)+'</td><td>'+eur(t.gasto)+'</td><td>'+eur(t.ahorro+t.inversion)+'</td></tr>'}
   h+='</tbody></table></div><p class="hint">Solo cuenta lo que ya ha pasado; lo programado aparece cuando llega su fecha.</p>';
  }
- const td=todayS(),up=[];
- for(const m of st.movs)for(const d of occ(m,addDays(td,1),addDays(td,30)))up.push([d,m]);
- up.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
- h+='<h2>Próximos 30 días</h2>';
- if(!up.length)h+='<p class="empty">No tienes nada programado.</p>';
- else h+='<ul class="list">'+up.slice(0,7).map(([d,m])=>'<li><div class="t"><b>'+esc(movTitle(m))+'</b><span>'+esc(cap(fShort(d)))+' · '+esc(TYPES[m.type])+'</span></div><span class="amt">'+sign(m)+eur(m.amt)+'</span></li>').join('')+'</ul>'+(up.length>7?'<button class="link" data-act="go" data-v="calendario">Ver todo en el calendario ('+up.length+')</button>':'');
  const tot=st.pots.reduce((a,p)=>a+potBal(p),0),ah=st.pots.filter(p=>p.kind==='ahorro').reduce((a,p)=>a+potBal(p),0);
- h+='<h2>Tu patrimonio en huchas</h2><div class="card"><p class="num" style="font-size:30px;margin:0">'+eur(tot)+'</p><p style="margin:4px 0 8px">Ahorrado '+eur(ah)+' · Invertido '+eur(tot-ah)+'</p><ul class="bars">'+HZK.map(k=>{const v=st.pots.filter(p=>p.hz===k).reduce((a,p)=>a+potBal(p),0);return'<li><div class="h"><span>'+HZ[k].t+'</span><b>'+eur(v)+'</b></div><div class="meter" aria-hidden="true"><i style="width:'+(tot?v/tot*100:0).toFixed(1)+'%"></i></div></li>'}).join('')+'</ul><button class="link" data-act="go" data-v="ahorro">Ver mis huchas</button></div>';
+ h+='<h2>Tu patrimonio en huchas</h2><div class="card"><p class="num" style="font-size:30px;margin:0">'+eur(tot)+'</p><p style="margin:4px 0 8px">Ahorrado '+eur(ah)+' · Invertido '+eur(tot-ah)+'</p><ul class="bars">'+HZK.map(k=>{const v=st.pots.filter(p=>p.hz===k).reduce((a,p)=>a+potBal(p),0);return'<li><div class="h"><span>'+HZ[k].t+'</span><b>'+eur(v)+'</b></div><div class="meter" aria-hidden="true"><i style="width:'+(tot?v/tot*100:0).toFixed(1)+'%"></i></div></li>'}).join('')+'</ul><button class="link" data-act="go" data-v="'+(st.advisorMode?'ahorro':'plan')+'">Ver mis huchas</button></div>';
  return h;
 }
 
@@ -516,7 +571,7 @@ function vInicio(){
 function vApuntar(){
  const ed=ui.editId&&st.movs.find(m=>m.id===ui.editId);
  let h='<h1 tabindex="-1">'+(ed?'Editar movimiento':'Apuntar')+'</h1>';
- if(!ed)h+='<p class="hint" style="margin-top:8px">Escribe o dicta una frase y la app rellena el formulario por ti. También puedes rellenarlo a mano.</p>'+quickForm().replace(pendingCard(),'');
+ if(!ed)h+=quickForm().replace(pendingCard(),'');
  h+='<div class="card" role="group" aria-labelledby="fm-t" id="f-mov"><h2 id="fm-t" style="margin-top:0">'+(ed?'Cambiar datos':'Nuevo movimiento')+'</h2>';
  h+='<fieldset class="seg" id="f-type"><legend>Tipo</legend>'+Object.keys(TYPES).map(k=>'<label><input type="radio" name="ftype" value="'+k+'"><span>'+TYPES[k]+'</span></label>').join('')+'</fieldset>';
  h+='<label for="f-amt">Importe en euros</label><input id="f-amt" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00">';
@@ -526,24 +581,25 @@ function vApuntar(){
  h+='<label for="f-note">Concepto (opcional)</label><input id="f-note" type="text" autocomplete="off" placeholder="Cena con amigos">';
  h+='<label for="f-rep">¿Se repite?</label><select id="f-rep"><option value="no">No, solo esta vez</option><option value="d">Cada día</option><option value="w">Cada semana o cada varias semanas</option><option value="m">Cada mes o cada varios meses</option><option value="y">Cada año</option></select>';
  h+='<div id="f-repw" hidden><label for="f-n" id="f-nl">Cada cuántas semanas</label><input id="f-n" type="number" min="1" max="99" inputmode="numeric"><label for="f-until">Hasta (opcional)</label><input id="f-until" type="date"></div>';
+ h+='<label class="check" id="f-impw"><input type="checkbox" id="f-imp"> <span>Avisarme de este pago al abrir la app</span></label>';
  h+='<p class="hint" id="f-sum" style="margin:12px 0 0"></p>';
  h+='<div class="btns"><button class="pri" id="f-save" data-act="mov-save">'+(ed?'Guardar cambios':'Guardar')+'</button>'+(ed?'<button data-act="mov-cancel">Cancelar</button><button class="danger" data-act="mov-del" data-id="'+esc(ed.id)+'">Borrar</button>':'<button class="ghost" data-act="mov-clear">Vaciar</button>')+'</div></div>';
- const last=st.movs.slice().sort((a,b)=>(b.created||0)-(a.created||0)||(a.date<b.date?1:-1)).slice(0,12);
+ const last=st.movs.slice().sort((a,b)=>(b.created||0)-(a.created||0)||(a.date<b.date?1:-1)).slice(0,8);
  h+='<h2 id="last-h" tabindex="-1">Últimos apuntes</h2>';
  h+=last.length?'<ul class="list">'+last.map(m=>movItem(m,m.date,true)).join('')+'</ul>':'<p class="empty">Aún no has apuntado nada.</p>';
  return h;
 }
 function movItem(m,d,actions,skip){
  const rec=m.rep&&m.rep.f!=='no';
- return '<li style="flex-wrap:wrap"><div class="t"><b>'+esc(movTitle(m))+'</b><span>'+esc(TYPES[m.type]+(movWhat(m)!==movTitle(m)?' · '+movWhat(m):'')+' · '+(rec?repText(m):cap(fShort(d))))+'</span></div><span class="amt">'+sign(m)+eur(m.amt)+'</span>'+(actions?'<div class="acts" style="flex-basis:100%"><button data-act="mov-edit" data-id="'+esc(m.id)+'" aria-label="Editar '+esc(movTitle(m))+'">Editar</button>'+(skip&&rec?'<button data-act="mov-skip" data-id="'+esc(m.id)+'" data-d="'+d+'" aria-label="Saltar '+esc(movTitle(m))+' solo el '+esc(fDay(d))+'">Saltar esta fecha</button>':'')+'<button data-act="mov-del" data-id="'+esc(m.id)+'" aria-label="Borrar '+esc(movTitle(m))+'">Borrar</button></div>':'')+'</li>';
+ return '<li><div class="t"><b>'+esc(movTitle(m))+'</b><span>'+esc(TYPES[m.type]+(movWhat(m)!==movTitle(m)?' · '+movWhat(m):'')+' · '+(rec?repText(m):cap(fShort(d)))+(m.imp?' · con aviso':''))+'</span></div><span class="amt">'+sign(m)+eur(m.amt)+'</span>'+(actions?'<button class="opt" data-act="mov-menu" data-id="'+esc(m.id)+'" data-d="'+d+'"'+(skip?' data-skip="1"':'')+' aria-label="Opciones de '+esc(movTitle(m))+'">Opciones</button>':'')+'</li>';
 }
-function draftFrom(m){return{type:m.type,amt:m.amt==null?'':String(m.amt).replace('.',','),cat:m.cat||'',pot:m.pot||'',date:m.date||todayS(),note:m.note||'',rf:(m.rep&&m.rep.f)||'no',rn:(m.rep&&m.rep.n)||1,until:(m.rep&&m.rep.until)||''}}
-function blankDraft(){return{type:'gasto',amt:'',cat:'',pot:'',date:ui.sel&&ui.view==='apuntar'&&ui.fromCal?ui.sel:todayS(),note:'',rf:'no',rn:1,until:''}}
+function draftFrom(m){return{type:m.type,amt:m.amt==null?'':String(m.amt).replace('.',','),cat:m.cat||'',pot:m.pot||'',date:m.date||todayS(),note:m.note||'',rf:(m.rep&&m.rep.f)||'no',rn:(m.rep&&m.rep.n)||1,until:(m.rep&&m.rep.until)||'',imp:m.imp!==undefined?!!m.imp:(m.type==='gasto'&&!!m.rep&&m.rep.f!=='no'),impTouched:m.imp!==undefined}}
+function blankDraft(){return{type:'gasto',amt:'',cat:'',pot:'',date:todayS(),note:'',rf:'no',rn:1,until:'',imp:false,impTouched:false}}
 function fillForm(){
  if(!$('#f-mov'))return;
  const d=ui.draft||(ui.draft=blankDraft());
  $$('input[name=ftype]').forEach(r=>r.checked=r.value===d.type);
- $('#f-amt').value=d.amt;$('#f-date').value=d.date;$('#f-note').value=d.note;$('#f-rep').value=d.rf;$('#f-n').value=d.rn;$('#f-until').value=d.until;
+ $('#f-amt').value=d.amt;$('#f-imp').checked=!!d.imp;$('#f-date').value=d.date;$('#f-note').value=d.note;$('#f-rep').value=d.rf;$('#f-n').value=d.rn;$('#f-until').value=d.until;
  formUI();
 }
 function formUI(){
@@ -551,7 +607,7 @@ function formUI(){
  $('#f-catw').hidden=!isCat;$('#f-potw').hidden=isCat;
  if(isCat){const l=st.cats[d.type];if(!l.some(c=>c.id===d.cat))d.cat=(l.find(c=>c.id===(d.type==='gasto'?'otrosg':'otrosi'))||l[0]||{}).id||'';$('#f-cat').innerHTML=l.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.n)+'</option>').join('');$('#f-cat').value=d.cat}
  else{const l=st.pots;$('#f-pot').innerHTML='<option value="">Sin hucha concreta</option>'+HZK.map(k=>{const g=l.filter(p=>p.hz===k);return g.length?'<optgroup label="'+HZ[k].t+'">'+g.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join('')+'</optgroup>':''}).join('');$('#f-pot').value=l.some(p=>p.id===d.pot)?d.pot:''}
- $('#f-repw').hidden=d.rf==='no';
+ $('#f-repw').hidden=d.rf==='no';$('#f-impw').hidden=d.type!=='gasto';
  $('#f-nl').textContent={d:'Cada cuántos días',w:'Cada cuántas semanas',m:'Cada cuántos meses',y:'Cada cuántos años'}[d.rf]||'Cada cuántas';
  const a=num(d.amt);
  const tmp={type:d.type,amt:isFinite(a)?a:0,cat:d.cat,pot:d.pot,date:d.date||todayS(),note:d.note,rep:{f:d.rf,n:+d.rn||1,until:d.until}};
@@ -560,7 +616,7 @@ function formUI(){
 function readDraft(){
  const d=ui.draft;if(!d||!$('#f-mov'))return;
  const r=$('input[name=ftype]:checked');if(r)d.type=r.value;
- d.amt=$('#f-amt').value;d.date=$('#f-date').value||todayS();d.note=$('#f-note').value.trim();d.rf=$('#f-rep').value;d.rn=Math.max(1,parseInt($('#f-n').value,10)||1);d.until=$('#f-until').value;
+ d.amt=$('#f-amt').value;d.imp=$('#f-imp').checked;d.date=$('#f-date').value||todayS();d.note=$('#f-note').value.trim();d.rf=$('#f-rep').value;d.rn=Math.max(1,parseInt($('#f-n').value,10)||1);d.until=$('#f-until').value;
  if(d.type==='gasto'||d.type==='ingreso')d.cat=$('#f-cat').value;else d.pot=$('#f-pot').value;
 }
 function saveDraft(){
@@ -568,7 +624,7 @@ function saveDraft(){
  if(!isFinite(a)||a<=0){const el=$('#f-amt');el.setAttribute('aria-invalid','true');say('Falta el importe. Escribe una cantidad mayor que cero.');el.focus();return}
  if(d.until&&d.until<d.date){say('La fecha final es anterior al inicio.');$('#f-until').focus();return}
  const isCat=d.type==='gasto'||d.type==='ingreso';
- const base={type:d.type,amt:r2(a),cat:isCat?d.cat:'',pot:isCat?'':d.pot,date:d.date,note:d.note,rep:{f:d.rf,n:d.rf==='no'?1:d.rn,until:d.rf==='no'?'':d.until}};
+ const base={imp:d.type==='gasto'&&!!d.imp,type:d.type,amt:r2(a),cat:isCat?d.cat:'',pot:isCat?'':d.pot,date:d.date,note:d.note,rep:{f:d.rf,n:d.rf==='no'?1:d.rn,until:d.rf==='no'?'':d.until}};
  let m;
  if(ui.editId){m=st.movs.find(x=>x.id===ui.editId);if(m){const datesChanged=m.date!==base.date||JSON.stringify(m.rep)!==JSON.stringify(base.rep);Object.assign(m,base);if(datesChanged)m.skip=[]}}
  else{m=Object.assign({id:uid(),skip:[],created:Date.now()},base);st.movs.push(m)}
@@ -612,7 +668,6 @@ function vAhorro(){
  const vals=HZK.map(k=>st.pots.filter(p=>p.hz===k).reduce((a,p)=>a+potBal(p),0));
  let h='<h1 tabindex="-1">Mi ahorro</h1>';
  h+='<section class="field" aria-labelledby="ah-t"><h2 class="lbl" id="ah-t" style="margin:0">Tienes ahorrado e invertido</h2><p class="big">'+eur(tot)+'</p><p style="margin:0">'+(mon>0?'Cada mes apartas unos '+eur(mon)+' de forma automática.':'Aún no tienes aportaciones periódicas.')+'</p><div class="split" aria-hidden="true">'+vals.map((v,i)=>'<i style="width:'+(tot?v/tot*100:0).toFixed(2)+'%;background:'+shade[i]+'"></i>').join('')+'</div><ul class="legend" aria-label="Por plazos">'+HZK.map((k,i)=>'<li><i aria-hidden="true" style="background:'+shade[i]+'"></i>'+HZ[k].t+' '+eur(vals[i])+(tot?' ('+pct(vals[i]/tot*100)+')':'')+'</li>').join('')+'</ul></section>';
- h+='<p>Cada euro ahorrado tiene un plazo. Así sabes qué dinero puedes tocar y cuál está trabajando para tu futuro.</p>';
  for(const k of HZK){
   const L=st.pots.filter(p=>p.hz===k);
   h+='<section aria-labelledby="hz-'+k+'"><h2 id="hz-'+k+'" tabindex="-1">'+HZ[k].t+' <span style="font:400 16px Inter,sans-serif;color:var(--mute)">· '+HZ[k].r+'</span></h2><p class="hint">'+HZ[k].d+'</p>';
@@ -624,68 +679,85 @@ function vAhorro(){
 function potCard(p){
  const b=potBal(p),c=potMonthly(p),g=+p.goal||0,pr=prod(p.pid);
  const k=g?monthsTo(b,g,c,p.rate):null;
- let h='<article class="card pot" aria-labelledby="pt-'+esc(p.id)+'"><h3 id="pt-'+esc(p.id)+'">'+esc(p.name)+'</h3>';
+ let h='<article class="card pot" aria-labelledby="pt-'+esc(p.id)+'"><h3 id="pt-'+esc(p.id)+'" tabindex="-1">'+esc(p.name)+'</h3>';
  const sub=[TYPES[p.kind],pr&&pr.id!=='otro'?pr.ent+' · '+pr.name:p.ent].filter(Boolean).join(' · ');
  h+='<p class="hint" style="margin:0">'+esc(sub)+'</p><p class="bal">'+eur(b)+'</p>';
- if(g){const pc=Math.min(100,b/g*100);h+='<p style="margin:0 0 4px">'+pct(pc)+' de tu objetivo de '+eur(g)+(p.goalDate?' para '+fMonthYear(p.goalDate):'')+'</p><div class="meter" aria-hidden="true"><i style="width:'+pc.toFixed(1)+'%"></i></div>'}
- h+='<p style="margin:10px 0 0">'+(c>0?'Aportas '+eur(c)+' al mes. ':'Sin aportación periódica. ')+(g?(b>=g?'Ya has llegado a tu objetivo.':k===null?'':'A este ritmo llegas en '+fMonthYear(inMonths(k))+(p.goalDate&&inMonths(k)>p.goalDate?', más tarde de lo que querías':'')+'.'):'')+(+p.rate?' Calculado con una rentabilidad estimada del '+String(p.rate).replace('.',',')+' % anual, no garantizada.':'')+'</p>';
- if(g&&b<g){const mx=Math.max(500,Math.ceil(c*3/50)*50),v=Math.round(c/5)*5;h+='<label for="sl-'+esc(p.id)+'">Prueba otra aportación al mes</label><input type="range" id="sl-'+esc(p.id)+'" data-pot="'+esc(p.id)+'" min="0" max="'+mx+'" step="5" value="'+v+'" aria-valuetext="'+eur(v)+' al mes" aria-describedby="so-'+esc(p.id)+'"><output id="so-'+esc(p.id)+'" for="sl-'+esc(p.id)+'" style="display:block">'+sim(p,v)+'</output>'}
- if(pr&&pr.id!=='otro')h+='<details><summary>Cómo funciona '+esc(pr.name)+'</summary><p>'+esc(pr.frase)+' '+esc(pr.como)+'</p><p class="hint">'+esc(pr.risk)+'</p></details>';
- h+='<div class="acts"><button data-act="pot-bal" data-id="'+esc(p.id)+'" aria-label="Actualizar saldo de '+esc(p.name)+'">Actualizar saldo</button><button data-act="pot-add" data-id="'+esc(p.id)+'" aria-label="Aportar a '+esc(p.name)+'">Aportar</button><button data-act="pot-edit" data-id="'+esc(p.id)+'" aria-label="Editar '+esc(p.name)+'">Editar</button><button data-act="pot-del" data-id="'+esc(p.id)+'" aria-label="Borrar '+esc(p.name)+'">Borrar</button></div></article>';
+ if(g){const pc=Math.min(100,b/g*100);h+='<p style="margin:0 0 4px">'+pct(pc)+' de '+eur(g)+(p.goalDate?' para '+fMonthYear(p.goalDate):'')+'</p><div class="meter" aria-hidden="true"><i style="width:'+pc.toFixed(1)+'%"></i></div>'}
+ h+='<p style="margin:10px 0 0">'+(c>0?'Aportas '+eur(c)+' al mes. ':'Sin aportación periódica. ')+(g?(b>=g?'Objetivo cumplido.':k===null?'':'Llegas en '+fMonthYear(inMonths(k))+(p.goalDate&&inMonths(k)>p.goalDate?', más tarde de lo previsto':'')+'.'):'')+(+p.rate?' Con un '+String(p.rate).replace('.',',')+' % anual estimado, no garantizado.':'')+'</p>';
+ if(g&&b<g){const mx=Math.max(500,Math.ceil(c*3/50)*50),v=Math.round(c/5)*5;h+='<details><summary>Simular otra aportación</summary><label for="sl-'+esc(p.id)+'">Aportación al mes</label><input type="range" id="sl-'+esc(p.id)+'" data-pot="'+esc(p.id)+'" min="0" max="'+mx+'" step="5" value="'+v+'" aria-valuetext="'+eur(v)+' al mes" aria-describedby="so-'+esc(p.id)+'"><output id="so-'+esc(p.id)+'" for="sl-'+esc(p.id)+'" style="display:block">'+sim(p,v)+'</output></details>'}
+ h+='<div class="acts"><button class="opt" data-act="pot-menu" data-id="'+esc(p.id)+'" aria-label="Opciones de '+esc(p.name)+'">Opciones</button></div></article>';
  return h;
 }
 function sim(p,v){const b=potBal(p),k=monthsTo(b,+p.goal||0,v,p.rate);return 'Con '+eur(v)+' al mes, '+(k===null?'no llegarías al objetivo.':'llegarías en '+fMonthYear(inMonths(k))+' ('+(k<24?k+' meses':(Math.round(k/12*10)/10).toString().replace('.',',')+' años')+').')}
 
 /* ============ vista: plan (cliente y asesor) ============ */
-function planDoc(pl,isPreview){
- const a=pl.advisor||{};const items=(pl.items||[]).filter(i=>i.pid);
- const sums=HZK.map(k=>items.filter(i=>i.hz===k).reduce((s,i)=>s+(+i.monthly||0),0)),total=sums.reduce((a,b)=>a+b,0);
- const ini=items.reduce((s,i)=>s+(+i.initial||0),0);
+const PROFILES={particular:'Particular (por cuenta ajena)',autonomo:'Autónomo',empresa:'Empresa'};
+const DISCLAIMER='Este resumen es informativo y no sustituye a la documentación de cada producto. Las condiciones que valen son las de tu póliza, la nota informativa y el documento de datos fundamentales. Los tipos garantizados se revisan periódicamente y las rentabilidades de los productos invertidos en fondos no están garantizadas. Datos de producto según la información de '+CAT_FECHA+'.';
+const itemName=it=>{const p=prod(it.pid);return it.pid==='otro'||!p?(it.name||'Producto')+(it.ent?' · '+it.ent:''):p.ent+' · '+p.name};
+function advContact(){const a=st.plan&&st.plan.advisor;return a&&(a.phone||a.email)?a:null}
+function waLink(phone,text){let d=String(phone||'').replace(/[^\d+]/g,'');if(d.charAt(0)==='+')d=d.slice(1);else if(d.length===9)d='34'+d;return 'https://wa.me/'+d+(text?'?text='+encodeURIComponent(text):'')}
+function contactButtons(text,a){a=a||advContact();if(!a)return'';const nm=a.name||'tu asesor';
+ return '<div class="btns">'+(a.phone?'<a class="btn pri" href="'+esc(waLink(a.phone,text))+'" target="_blank" rel="noopener">Escribir a '+esc(nm)+' por WhatsApp</a><a class="btn" href="tel:'+esc(String(a.phone).replace(/[^\d+]/g,''))+'">Llamar</a>':'<a class="btn pri" href="mailto:'+esc(a.email)+'">Escribir a '+esc(nm)+'</a>')+'</div>'}
+function prodBlock(it){
+ const p=prod(it.pid)||PROD[PROD.length-1];
+ const amt=[+it.monthly?eur(+it.monthly)+' al mes':'',+it.initial?eur(+it.initial)+' al empezar':''].filter(Boolean).join(' y ');
+ let h='<details class="prod"><summary><span><b>'+esc(itemName(it))+'</b>'+(amt?'<span class="sub">'+esc(amt)+'</span>':'')+'</span></summary>';
+ if(p.tag)h+='<span class="tag">'+esc(p.tag)+'</span>';
+ if(+it.goal)h+='<p style="margin-top:8px">Objetivo: '+eur(+it.goal)+(it.goalDate?' para '+fMonthYear(it.goalDate):'')+'.</p>';
+ if(it.why)h+='<p><b>Por qué lo hemos elegido.</b> '+esc(it.why)+'</p>';
+ const how=it.pid==='otro'?it.text:(p.frase+' '+p.como);
+ if(how&&how.trim())h+='<p><b>Cómo funciona.</b> '+esc(how)+'</p>';
+ if(p.facts.length)h+='<h4>Condiciones principales</h4><dl class="facts">'+p.facts.map(f=>'<dt>'+esc(f[0])+'</dt><dd>'+esc(f[1])+'</dd>').join('')+'</dl>';
+ if(p.risk)h+='<p class="hint" style="margin:10px 0 0">'+esc(p.risk)+'</p>';
+ return h+'</details>';
+}
+function sumsLine(items){const sums=HZK.map(k=>items.filter(i=>i.hz===k).reduce((s,i)=>s+(+i.monthly||0),0));const parts=HZK.map((k,i)=>sums[i]?eur(sums[i])+' a '+HZ[k].t.toLowerCase():'').filter(Boolean);return parts.length?cap(parts.join(', ').replace(/, ([^,]*)$/,' y $1'))+'.':'Tu plan se basa en aportaciones puntuales.'}
+function planSections(pl,hl){
+ const items=(pl.items||[]).filter(i=>i.pid);let h='';
+ for(const k of HZK){const n=items.filter(x=>x.hz===k);if(!n.length)continue;h+='<h'+hl+' class="hzh">'+HZ[k].t+' <span class="sub">'+HZ[k].r+'</span></h'+hl+'><p class="hint">'+HZ[k].d+'</p>'+n.map(prodBlock).join('')}
+ h+='<details><summary>Palabras que conviene conocer</summary><dl class="facts">'+GLOS.map(g=>'<dt>'+esc(g[0])+'</dt><dd>'+esc(g[1])+'</dd>').join('')+'</dl></details>';
+ return h+'<p class="hint" style="margin-top:16px">'+esc(DISCLAIMER)+'</p>';
+}
+function planDoc(pl){
+ const a=pl.advisor||{},items=(pl.items||[]).filter(i=>i.pid);
+ const total=items.reduce((s,i)=>s+(+i.monthly||0),0),ini=items.reduce((s,i)=>s+(+i.initial||0),0);
  let h='<h1 tabindex="-1">Tu plan de ahorro'+(pl.client?', '+esc(pl.client):'')+'</h1><p class="hint" style="margin-top:8px">Preparado por '+esc(a.name||'tu asesor')+(a.org?' ('+esc(a.org)+')':'')+(pl.date?' · '+esc(fDate(pl.date)):'')+'</p>';
  if(pl.intro)h+='<p>'+esc(pl.intro)+'</p>';
- h+='<section class="field" aria-labelledby="pl-t"><h2 class="lbl" id="pl-t" style="margin:0">Cada mes apartas</h2><p class="big">'+eur(total)+'</p><p style="margin:0">'+(total?HZK.map((k,i)=>sums[i]?eur(sums[i])+' a '+HZ[k].t.toLowerCase():'').filter(Boolean).join(', ').replace(/, ([^,]*)$/,' y $1')+'.':'Tu plan se basa en aportaciones puntuales.')+(ini?' Además, empiezas con '+eur(ini)+' de aportación inicial.':'')+'</p></section>';
- h+='<h2>Cómo está organizado tu ahorro</h2><p>Tu dinero está repartido en tres plazos. Cada uno tiene su función, y por eso usamos productos distintos.</p><div class="flow">'+HZK.map((k,i)=>{const n=items.filter(x=>x.hz===k),iv=n.reduce((s,x)=>s+(+x.initial||0),0);return '<div><b>'+HZ[k].t+' <span style="font-weight:400;color:var(--mute)">· '+HZ[k].r+'</span></b><span class="amt">'+(sums[i]?eur(sums[i])+'/mes':iv?eur(iv)+' inicial':'—')+'</span><span style="grid-column:1/-1;font-size:15px">'+(n.length?n.map(x=>esc(itemName(x))).join(', '):'Sin producto en este plazo')+'</span>'+(total?'<div class="meter" aria-hidden="true"><i style="width:'+(sums[i]/total*100).toFixed(1)+'%"></i></div>':'')+'</div>'}).join('')+'</div>';
- for(const k of HZK){const n=items.filter(x=>x.hz===k);if(!n.length)continue;
-  h+='<section aria-labelledby="ph-'+k+'"><h2 id="ph-'+k+'">'+HZ[k].t+'</h2><p class="hint">'+HZ[k].d+'</p>';
-  for(const it of n){const p=prod(it.pid)||PROD[PROD.length-1];
-   h+='<article class="card"><h3>'+esc(itemName(it))+'</h3>'+(p.tag?'<span class="tag">'+esc(p.tag)+'</span>':'')+'<p style="margin:8px 0">'+[+it.monthly?'Aportas '+eur(+it.monthly)+' al mes':'',+it.initial?'empiezas con '+eur(+it.initial):'',+it.goal?'objetivo: '+eur(+it.goal)+(it.goalDate?' para '+fMonthYear(it.goalDate):''):''].filter(Boolean).join(' · ').replace(/^./,c=>c.toUpperCase())+'</p>';
-   if(it.why)h+='<p><b>Por qué lo hemos elegido.</b> '+esc(it.why)+'</p>';
-   const how=it.pid==='otro'?it.text:(p.frase+' '+p.como);
-   if(how&&how.trim())h+='<p><b>Cómo funciona.</b> '+esc(how)+'</p>';
-   if(p.facts.length)h+='<details><summary>Condiciones principales</summary><dl class="facts">'+p.facts.map(f=>'<dt>'+esc(f[0])+'</dt><dd>'+esc(f[1])+'</dd>').join('')+'</dl></details>';
-   if(p.risk)h+='<p class="hint" style="margin:8px 0 0">'+esc(p.risk)+'</p>';
-   h+='</article>'}
-  h+='</section>'}
- h+='<details><summary>Palabras que conviene conocer</summary><dl class="facts">'+GLOS.map(g=>'<dt>'+esc(g[0])+'</dt><dd>'+esc(g[1])+'</dd>').join('')+'</dl></details>';
- h+='<p class="hint" style="margin-top:16px">Este resumen es informativo y no sustituye a la documentación de cada producto. Las condiciones que valen son las de tu póliza, la nota informativa y el documento de datos fundamentales. Los tipos garantizados se revisan periódicamente y las rentabilidades de los productos invertidos en fondos no están garantizadas. Datos de producto según la información de '+CAT_FECHA+'.</p>';
- if(a.name||a.phone||a.email)h+='<div class="card soft"><h2 style="margin:0 0 6px;font-size:19px">Tu asesor</h2><p style="margin:0">'+esc(a.name)+(a.org?' · '+esc(a.org):'')+'</p>'+(a.phone?'<p style="margin:4px 0 0">Teléfono: <a href="tel:'+esc(a.phone.replace(/[^\d+]/g,''))+'">'+esc(a.phone)+'</a></p>':'')+(a.email?'<p style="margin:4px 0 0">Correo: <a href="mailto:'+esc(a.email)+'">'+esc(a.email)+'</a></p>':'')+'</div>';
- return h;
+ h+='<section class="field" aria-labelledby="pl-t"><h2 class="lbl" id="pl-t" style="margin:0">Cada mes apartas</h2><p class="big">'+eur(total)+'</p><p style="margin:0">'+esc(sumsLine(items))+(ini?' Empiezas con '+eur(ini)+' de aportación inicial.':'')+'</p></section>';
+ return h+planSections(pl,2)+contactButtons('',a);
 }
-const itemsLine=pl=>(pl.items||[]).filter(i=>i.pid).map(itemName).join(', ');
-const itemName=it=>{const p=prod(it.pid);return it.pid==='otro'||!p?(it.name||'Producto')+(it.ent?' · '+it.ent:''):p.ent+' · '+p.name};
-function vPlan(){
- if(ui.preview){return '<div class="banner"><p>Vista previa: así lo verá '+esc(ui.preview.client||'tu cliente')+'.</p><button data-act="prev-close">'+(ui.preview.example&&!st.advisorMode?'Cerrar ejemplo':'Volver')+'</button></div>'+planDoc(ui.preview,true)}
- let h='';
- if(st.advisorMode){
-  if(ui.editClient)return planEditor();
-  h+='<h1 tabindex="-1">Planes de mis clientes</h1><p class="hint" style="margin-top:8px">Prepara el plan de cada cliente y pásaselo: lo importa en su app y le aparece explicado, con sus huchas creadas. Los planes se guardan solo en este móvil.</p>';
-  if(!st.adv.name)h+='<p class="warn">Pon tu nombre y teléfono de asesor en Ajustes para que salgan en los planes.</p>';
-  h+=st.clients.length?'<ul class="list">'+st.clients.map(c=>'<li style="flex-wrap:wrap"><div class="t"><b>'+esc(c.client||'Sin nombre')+'</b><span>'+esc((c.items||[]).length+' productos · '+(c.date?fDate(c.date):''))+'</span></div><div class="acts" style="flex-basis:100%"><button data-act="cl-edit" data-id="'+esc(c.id)+'" aria-label="Editar plan de '+esc(c.client)+'">Editar</button><button data-act="cl-view" data-id="'+esc(c.id)+'" aria-label="Ver como cliente el plan de '+esc(c.client)+'">Ver como cliente</button><button data-act="cl-send" data-id="'+esc(c.id)+'" aria-label="Enviar plan de '+esc(c.client)+'">Enviar</button><button data-act="cl-del" data-id="'+esc(c.id)+'" aria-label="Borrar plan de '+esc(c.client)+'">Borrar</button></div></li>').join('')+'</ul>':'<p class="empty">Todavía no has preparado ningún plan.</p>';
-  h+='<div class="btns"><button class="pri" data-act="cl-new">Nuevo plan de cliente</button><button data-act="ex-view">Ver un ejemplo</button></div>';
-  h+='<h2>Mi propio plan</h2>';
-  if(st.plan)return h+'<p>Tienes importado el plan «'+esc(itemsLine(st.plan))+'».</p><div class="btns"><button data-act="own-view">Ver mi plan</button><button data-act="plan-import">Importar otro</button><button class="ghost" data-act="plan-remove">Quitar</button></div>';
-  return h+'<div class="btns"><button data-act="plan-import">Importar un plan</button></div>';
- }
- if(st.plan)return planDoc(st.plan)+'<div class="btns"><button data-act="plan-import">Importar un plan nuevo</button><button class="ghost" data-act="plan-remove">Quitar este plan</button></div>';
- h+='<h1 tabindex="-1">Mi plan</h1>';
- h+='<p style="margin-top:12px">Aquí verás el plan de ahorro que te prepare tu asesor: qué producto usamos para cada plazo, cuánto aportas y por qué.</p><div class="btns"><button class="pri" data-act="plan-import">Importar el plan de mi asesor</button>'+(st.advisorMode?'':'<button data-act="ex-view">Ver un ejemplo</button>')+'</div>';
- return h;
+function previewWrap(){return '<div class="banner"><p>Vista previa: así lo verá '+esc(ui.preview.client||'tu cliente')+'.</p><button data-act="prev-close">'+(ui.preview.example&&!st.advisorMode?'Cerrar ejemplo':'Volver')+'</button></div>'+planDoc(ui.preview)}
+function potRow(p){
+ const b=potBal(p),c=potMonthly(p),g=+p.goal||0,pc=g?Math.min(100,b/g*100):0;
+ const info=[g?pct(pc)+' de '+eur(g)+(p.goalDate?' para '+fMonthYear(p.goalDate):''):'',c>0?eur(c)+' al mes':''].filter(Boolean).join(' · ');
+ return '<li><div class="t"><b id="pt-'+esc(p.id)+'" tabindex="-1">'+esc(p.name)+'</b><span>'+esc(info||HZ[p.hz].t)+'</span>'+(g?'<div class="meter" aria-hidden="true"><i style="width:'+pc.toFixed(1)+'%"></i></div>':'')+'</div><span class="amt">'+eur(b)+'</span><button class="opt" data-act="pot-bal" data-id="'+esc(p.id)+'" aria-label="Actualizar saldo de '+esc(p.name)+'">Actualizar</button></li>';
+}
+function vMiPlan(){
+ if(ui.preview)return previewWrap();
+ let h='<h1 tabindex="-1">Mi plan</h1>';const pl=st.plan;
+ if(!pl)return h+'<p style="margin-top:12px">Cuando tu asesor te prepare tu plan de ahorro, lo verás aquí: qué producto tienes para cada objetivo, cuánto aportas y cómo vas.</p><div class="btns"><button class="pri" data-act="plan-import">Importar el plan de mi asesor</button><button data-act="ex-view">Ver un ejemplo</button></div>';
+ const a=pl.advisor||{},tot=st.pots.reduce((x,p)=>x+potBal(p),0),mon=st.pots.reduce((x,p)=>x+potMonthly(p),0);
+ h+='<p class="hint" style="margin-top:8px">Preparado por '+esc(a.name||'tu asesor')+(a.org?' ('+esc(a.org)+')':'')+(pl.date?' · '+esc(fDate(pl.date)):'')+'</p>';
+ h+='<section class="field" aria-labelledby="mp-t"><h2 class="lbl" id="mp-t" style="margin:0">Tienes ahorrado e invertido</h2><p class="big">'+eur(tot)+'</p><p style="margin:0">'+(mon>0?'Cada mes apartas '+eur(mon)+'.':'Tu plan se basa en aportaciones puntuales.')+'</p></section>';
+ h+=contactButtons('Hola, quería comentarte una cosa de mi plan.');
+ h+='<h2>Tus huchas</h2>'+(st.pots.length?'<ul class="list">'+st.pots.map(potRow).join('')+'</ul><p class="hint">Si el saldo real de alguna es distinto, pulsa Actualizar y pon lo que tienes hoy.</p>':'<p class="empty">Aún no tienes huchas.</p>');
+ h+='<h2>Por qué tienes cada producto</h2>'+(pl.intro?'<p>'+esc(pl.intro)+'</p>':'')+planSections(pl,3);
+ return h+'<div class="btns"><button class="ghost" data-act="plan-import">Importar un plan nuevo</button></div>';
+}
+function vClientes(){
+ if(ui.preview)return previewWrap();
+ if(ui.editClient)return planEditor();
+ let h='<h1 tabindex="-1">Planes de clientes</h1><p class="hint" style="margin-top:8px">Prepara el plan de cada cliente y envíaselo. Se guardan solo en tu móvil.</p>';
+ if(!st.adv.name)h+='<p class="warn">Pon tu nombre y teléfono en Ajustes para que salgan en los planes.</p>';
+ h+=st.clients.length?'<ul class="list">'+st.clients.map(c=>'<li><div class="t"><b>'+esc(c.client||'Sin nombre')+'</b><span>'+esc(PROFILES[c.profile||'particular']+' · '+(c.items||[]).length+((c.items||[]).length===1?' producto':' productos')+(c.date?' · '+fDate(c.date):''))+'</span></div><button class="opt" data-act="cl-menu" data-id="'+esc(c.id)+'" aria-label="Opciones del plan de '+esc(c.client||'cliente')+'">Opciones</button></li>').join('')+'</ul>':'<p class="empty">Todavía no has preparado ningún plan.</p>';
+ return h+'<div class="btns"><button class="pri" data-act="cl-new">Nuevo plan</button><button data-act="ex-view">Ver un ejemplo</button></div>';
 }
 function planEditor(){
  const c=st.clients.find(x=>x.id===ui.editClient);if(!c){ui.editClient=null;return vPlan()}
  const opts=sel=>HZK.map(k=>'<optgroup label="'+HZ[k].t+'">'+PROD.filter(p=>p.hz===k&&p.id!=='otro').map(p=>'<option value="'+p.id+'"'+(p.id===sel?' selected':'')+'>'+esc(p.ent+' · '+p.name)+'</option>').join('')+'</optgroup>').join('')+'<option value="otro"'+(sel==='otro'?' selected':'')+'>Otro producto</option>';
  let h='<h1 tabindex="-1">Plan de '+esc(c.client||'cliente')+'</h1><div id="plan-ed"><p class="hint" style="margin-top:8px">Se guarda solo mientras escribes. Revisa los tipos vigentes antes de enviarlo: los datos son de la formación de '+CAT_FECHA+'.</p>';
  h+='<label for="pe-client">Nombre del cliente</label><input id="pe-client" data-k="client" value="'+esc(c.client)+'" autocomplete="off"><p class="hint" style="margin:4px 0 0">Basta con el nombre de pila.</p>';
+ h+='<label for="pe-prof">Situación del cliente</label><select id="pe-prof" data-k="profile">'+Object.keys(PROFILES).map(k=>'<option value="'+k+'"'+((c.profile||'particular')===k?' selected':'')+'>'+PROFILES[k]+'</option>').join('')+'</select>';
  h+='<label for="pe-date">Fecha del plan</label><input id="pe-date" type="date" data-k="date" value="'+esc(c.date)+'">';
  h+='<label for="pe-intro">Mensaje para el cliente</label><textarea id="pe-intro" data-k="intro" placeholder="Si lo dejas vacío pondré: «Hola, '+esc(c.client||'nombre')+'. Aquí tienes tu plan tal y como lo hablamos…»">'+esc(c.intro)+'</textarea>';
  (c.items||[]).forEach((it,i)=>{const p=prod(it.pid)||PROD[PROD.length-1];const q='pi-'+i;
@@ -708,15 +780,72 @@ function planEditor(){
 /* ============ vista: ajustes ============ */
 function vAjustes(){
  let h='<h1 tabindex="-1">Ajustes</h1>';
- h+='<h2>Tu nombre</h2><label for="s-name" class="sr">Tu nombre</label><input id="s-name" data-s="name" value="'+esc(st.name)+'" autocomplete="given-name" placeholder="Cómo te llamas">';
- h+='<h2>Instalar y abrir con la voz</h2>'+(standalone?'<p>La app ya está instalada en este móvil.</p>':'<p>Instálala para que se abra como una app y tus datos no se borren:</p><ul><li><b>iPhone:</b> ábrela en Safari, toca Compartir y elige «Añadir a pantalla de inicio». Deja activado «Abrir como app web».</li><li><b>Android:</b> ábrela en Chrome, menú de tres puntos y «Instalar aplicación» o «Añadir a pantalla de inicio».</li></ul>')+'<p>Luego di «Oye Siri, abre Mis Finanzas» o «Hey Google, abre Mis Finanzas». La app se abre con el campo para apuntar listo: tócalo y dicta con el micrófono del teclado.</p>';
- h+='<h2>Categorías</h2>';
- for(const t of ['gasto','ingreso'])h+='<h3 style="margin-top:16px">De '+(t==='gasto'?'gasto':'ingreso')+'</h3><ul class="list">'+st.cats[t].map(c=>'<li><div class="t"><b>'+esc(c.n)+'</b></div><div class="acts" style="margin:0"><button data-act="cat-ren" data-t="'+t+'" data-id="'+esc(c.id)+'" aria-label="Renombrar '+esc(c.n)+'">Renombrar</button><button data-act="cat-del" data-t="'+t+'" data-id="'+esc(c.id)+'" aria-label="Borrar '+esc(c.n)+'">Borrar</button></div></li>').join('')+'</ul><button data-act="cat-add" data-t="'+t+'">Añadir categoría de '+t+'</button>';
- h+='<h2>Copia de seguridad</h2><p>Tus datos están solo en este móvil. Nadie más los ve, ni siquiera tu asesor. Guarda una copia de vez en cuando por si cambias de teléfono.</p>'+(st.lastBackup?'<p class="hint">Última copia: '+esc(fDate(st.lastBackup))+'.</p>':'<p class="hint">Aún no has hecho ninguna copia.</p>')+'<div class="btns"><button data-act="bk-file">Descargar copia</button><button data-act="bk-share">Compartir copia</button><button data-act="bk-copy">Copiar como texto</button><button data-act="bk-import">Recuperar una copia</button></div>';
- h+='<h2>Modo asesor</h2><label class="check"><input type="checkbox" id="s-adv" '+(st.advisorMode?'checked':'')+'> <span>Soy asesor: quiero preparar planes de ahorro para mis clientes.</span></label>';
- if(st.advisorMode)h+='<p class="hint">Estos datos salen en los planes que envíes.</p><label for="s-aname">Tu nombre como asesor</label><input id="s-aname" data-a="name" value="'+esc(st.adv.name)+'"><label for="s-aorg">Entidad</label><input id="s-aorg" data-a="org" value="'+esc(st.adv.org)+'" placeholder="Por ejemplo, OVB Murcia"><label for="s-aph">Teléfono</label><input id="s-aph" data-a="phone" type="tel" value="'+esc(st.adv.phone)+'"><label for="s-aem">Correo</label><input id="s-aem" data-a="email" type="email" value="'+esc(st.adv.email)+'">';
- h+='<h2>Empezar de nuevo</h2><div class="btns">'+(st.demo?'':'<button data-act="demo-load">Ver datos de ejemplo</button>')+'<button class="danger" data-act="wipe">Borrar todos mis datos</button></div><p class="hint" style="margin-top:24px">Mis Finanzas · versión 1.0</p>';
- return h;
+ h+='<h2>Tú</h2><label for="s-name">Tu nombre</label><input id="s-name" data-s="name" value="'+esc(st.name)+'" autocomplete="given-name"><label for="s-prof">Tu situación</label><select id="s-prof" data-s="profile">'+Object.keys(PROFILES).map(k=>'<option value="'+k+'"'+(st.profile===k?' selected':'')+'>'+PROFILES[k]+'</option>').join('')+'</select>';
+ h+='<h2>Abrir con la voz</h2><p>Di «Oye Siri, abre Mis Finanzas». Se abre con el campo para apuntar: tócalo y dicta con el micrófono del teclado.</p>'+(standalone?'':'<p class="warn">Abre siempre la app desde el icono de tu pantalla de inicio para que no se pierdan tus datos. Si aún no lo tienes: en Safari, Compartir y «Añadir a pantalla de inicio».</p>');
+ h+='<details><summary>Mis categorías</summary>';
+ for(const t of ['gasto','ingreso'])h+='<h3 style="margin-top:12px">De '+t+'</h3><ul class="list">'+st.cats[t].map(c=>'<li><div class="t"><b>'+esc(c.n)+'</b></div><button class="opt" data-act="cat-menu" data-t="'+t+'" data-id="'+esc(c.id)+'" aria-label="Opciones de '+esc(c.n)+'">Opciones</button></li>').join('')+'</ul><button data-act="cat-add" data-t="'+t+'">Añadir categoría de '+t+'</button>';
+ h+='</details>';
+ h+='<h2>Copia de seguridad</h2><p>Tus datos están solo en este móvil. Guarda una copia por si cambias de teléfono.</p>'+(st.lastBackup?'<p class="hint">Última copia: '+esc(fDate(st.lastBackup))+'.</p>':'')+'<div class="btns"><button data-act="bk-menu">Hacer una copia</button><button data-act="bk-import">Recuperar una copia</button></div>';
+ h+='<h2>Ayuda</h2><div class="btns"><button data-act="ob-replay">Ver la guía de bienvenida</button></div>';
+ if(st.advisorMode)h+='<h2>Modo asesor</h2><p class="hint">Tus datos de contacto salen en los planes que envías.</p><label for="s-aname">Tu nombre como asesor</label><input id="s-aname" data-a="name" value="'+esc(st.adv.name)+'"><label for="s-aorg">Entidad</label><input id="s-aorg" data-a="org" value="'+esc(st.adv.org)+'" placeholder="Por ejemplo, OVB Murcia"><label for="s-aph">Teléfono</label><input id="s-aph" data-a="phone" type="tel" value="'+esc(st.adv.phone)+'"><label for="s-aem">Correo</label><input id="s-aem" data-a="email" type="email" value="'+esc(st.adv.email)+'"><div class="btns">'+(st.demo?'':'<button data-act="demo-load">Cargar datos de ejemplo</button>')+'<button data-act="adv-lock">Salir del modo asesor</button></div>';
+ h+='<h2>Borrar datos</h2><div class="btns"><button class="danger" data-act="wipe">Borrar todos mis datos</button></div>';
+ if(!st.advisorMode)h+='<p style="margin-top:28px"><button class="link" data-act="adv-unlock">Acceso para asesores</button></p>';
+ return h+'<p class="hint" style="margin-top:16px">Mis Finanzas · versión 1.1</p>';
+}
+
+/* ============ vista: bienvenida ============ */
+function vBienvenida(){
+ const s=ui.ob||0,step='<p class="kick">Paso '+(s+1)+' de 4</p>',skip='<button class="link" data-act="ob-skip">Saltar la guía</button>';
+ if(s===0)return '<section class="onb">'+step+'<h1 tabindex="-1">Bienvenido a Mis Finanzas</h1><p>Aquí vas a ver cómo van tus finanzas: lo que entra, lo que sale y lo que apartas cada mes.</p><p>Tus datos se guardan solo en este móvil. Nadie más los ve, tampoco tu asesor.</p><div class="btns"><button class="pri" data-act="ob-next">Empezar</button></div>'+skip+'</section>';
+ if(s===1)return '<section class="onb">'+step+'<h1 tabindex="-1">Cuéntanos un poco</h1><label for="ob-name">¿Cómo te llamas?</label><input id="ob-name" value="'+esc(st.name)+'" autocomplete="given-name"><fieldset style="margin-top:8px"><legend>¿Cuál es tu situación?</legend>'+[['particular','Trabajo por cuenta ajena'],['autonomo','Soy autónomo'],['empresa','Tengo una empresa']].map(([k,l])=>'<label class="check"><input type="radio" name="ob-prof" value="'+k+'"'+(st.profile===k?' checked':'')+'> <span>'+l+'</span></label>').join('')+'</fieldset><div class="btns"><button class="pri" data-act="ob-next">Siguiente</button><button data-act="ob-back">Atrás</button></div>'+skip+'</section>';
+ if(s===2)return '<section class="onb">'+step+'<h1 tabindex="-1">Tu plan de ahorro</h1><p>'+(st.plan?'Ya tienes tu plan importado. Lo verás en la pestaña Mi plan.':'Si tu asesor te ha enviado tu plan, impórtalo ahora: verás tus huchas y por qué tienes cada producto.')+'</p><div class="btns">'+(st.plan?'<button class="pri" data-act="ob-next">Siguiente</button>':'<button class="pri" data-act="plan-import">Importar mi plan</button><button data-act="ob-next">Lo haré más tarde</button>')+'<button data-act="ob-back">Atrás</button></div>'+skip+'</section>';
+ return '<section class="onb">'+step+'<h1 tabindex="-1">Apuntar es muy fácil</h1><p>Escribe o dicta una frase como «20 euros gasolina» o «cobro la nómina el día 28 cada mes», y la app lo entiende.</p><p>Para abrirla con la voz, di «Oye Siri, abre Mis Finanzas».</p>'+(standalone?'':'<p class="warn">Importante: añade la app a tu pantalla de inicio y ábrela siempre desde ese icono. En Safari, toca Compartir y elige «Añadir a pantalla de inicio».</p>')+'<p>Al acabar cada mes tendrás tu resumen esperándote al abrir la app.</p><div class="btns"><button class="pri" data-act="ob-done">Ir al inicio</button><button data-act="ob-back">Atrás</button></div></section>';
+}
+
+/* ============ vista: resúmenes ============ */
+function wrapData(w){
+ const isY=w.k==='y',from=isY?w.y+'-01-01':ymd(w.y,w.m,1),to=isY?w.y+'-12-31':ymd(w.y,w.m,31),td=todayS();
+ const T=totals(from,to),R=T.R,apart=R.ahorro+R.inversion;
+ const pf=isY?(w.y-1)+'-01-01':ymd(w.y,w.m-1,1),pt=isY?(w.y-1)+'-12-31':ymd(w.y,w.m-1,31),P=totals(pf,pt).R;
+ const occs=[];for(const mv of st.movs)for(const d of occ(mv,from,to))if(d<=td)occs.push([d,mv]);
+ const g=occs.filter(o=>o[1].type==='gasto');
+ const big=g.reduce((a,o)=>!a||o[1].amt>a[1].amt?o:a,null);
+ const cats=Object.entries(T.cats).sort((a,b)=>b[1]-a[1]);
+ const topCount=cats.length?g.filter(o=>o[1].cat===cats[0][0]).length:0;
+ let best=null;if(isY)for(let i=0;i<12;i++){const t=totals(ymd(w.y,i,1),ymd(w.y,i,31)).R,a=t.ahorro+t.inversion;if(!best||a>best[1])best=[i,a]}
+ return{R,apart,rate:R.ingreso?apart/R.ingreso*100:0,papart:P.ahorro+P.inversion,hasPrev:hasData(pf,pt),big,cats,topCount,count:occs.length,best};
+}
+function wrapCards(w){
+ const D=wrapData(w),isY=w.k==='y',per=isY?'en '+w.y:'en '+MES[w.m],prevName=isY?'en '+(w.y-1):'en '+MES[ym(w.y,w.m-1)[1]];
+ const C=[];
+ C.push({t:isY?'Tu '+w.y+' en Mis Finanzas':'Así ha ido tu '+MES[w.m],big:'',p:(st.name?st.name+', aquí':'Aquí')+' tienes lo que ha pasado con tu dinero '+per+'. '+cap(per)+' hubo '+D.count+(D.count===1?' movimiento.':' movimientos.')});
+ C.push({t:'Han entrado',big:eur(D.R.ingreso),p:'Y han salido '+eur(D.R.gasto)+' en gastos.'});
+ const diff=D.apart-D.papart;
+ C.push({t:'Has apartado para tu futuro',big:eur(D.apart),p:(D.R.ingreso>0?'El '+pct(D.rate)+' de lo que entró. ':'')+(D.hasPrev?(Math.abs(diff)<0.5?'Lo mismo que '+prevName+'.':diff>0?eur(diff)+' más que '+prevName+'.':eur(-diff)+' menos que '+prevName+'.'):'')});
+ if(D.cats.length)C.push({t:'Donde más has gastado',big:catName('gasto',D.cats[0][0])||'Otros gastos',p:eur(D.cats[0][1])+' en '+D.topCount+(D.topCount===1?' apunte.':' apuntes.')+(D.cats[1]?' Le sigue '+(catName('gasto',D.cats[1][0])||'Otros gastos')+', con '+eur(D.cats[1][1])+'.':'')});
+ if(D.big)C.push({t:'Tu gasto más grande',big:eur(D.big[1].amt),p:movTitle(D.big[1])+', el '+fDay(D.big[0])+'.'});
+ if(isY&&D.best&&D.best[1]>0)C.push({t:'Tu mejor mes ahorrando',big:cap(MES[D.best[0]]),p:'Ese mes apartaste '+eur(D.best[1])+'.'});
+ if(st.pots.length){const tot=st.pots.reduce((a,p)=>a+potBal(p),0);const near=st.pots.filter(p=>+p.goal>0&&potBal(p)<+p.goal).map(p=>[p,potBal(p)/p.goal]).sort((a,b)=>b[1]-a[1])[0];C.push({t:'Hoy tienes en tus huchas',big:eur(tot),p:near?'«'+near[0].name+'» ya va por el '+pct(near[1]*100)+' de su objetivo.':''})}
+ const a=advContact();
+ C.push({t:a?'¿Lo comentamos?':'Hasta el próximo '+(isY?'año':'mes'),big:'',p:a?(a.name||'Tu asesor')+' puede revisarlo contigo y ver cómo sacarle más partido a tu dinero.':'Sigue apuntando y tendrás tu próximo resumen al acabar el '+(isY?'año':'mes')+'.',cta:!!a});
+ C.forEach((c,i)=>c.c=i%2?'ink':'mint');
+ return C;
+}
+function vResumen(){
+ const w=ui.wrap;if(!w)return vResumenes();
+ const C=wrapCards(w),i=Math.max(0,Math.min(ui.wi||0,C.length-1)),c=C[i];
+ return '<section class="story '+c.c+'" aria-labelledby="st-t"><p class="kick">'+esc(cap(wrapName(w)))+' · '+(i+1)+' de '+C.length+'</p><h1 id="st-t" tabindex="-1">'+esc(c.t)+'</h1>'+(c.big?'<p class="big">'+esc(c.big)+'</p>':'')+(c.p?'<p class="story-p">'+esc(c.p)+'</p>':'')+(c.cta?contactButtons('Hola, he visto mi resumen de '+wrapName(w)+' y me gustaría comentarlo.'):'')+'<div class="btns">'+(i<C.length-1?'<button class="pri" data-act="wr-next">Siguiente</button>':'<button class="pri" data-act="wr-close">Terminar</button>')+(i>0?'<button data-act="wr-prev">Anterior</button>':'')+'</div>'+(i<C.length-1?'<button class="link" data-act="wr-close">Cerrar resumen</button>':'')+'</section>';
+}
+function vResumenes(){
+ const td=todayS(),cy=+td.slice(0,4),cm=+td.slice(5,7)-1,months=[],years=[];
+ for(let k=0;k<12;k++){const a=ym(cy,cm-k);if(hasData(ymd(a[0],a[1],1),ymd(a[0],a[1],31)))months.push({k:'m',y:a[0],m:a[1],cur:k===0})}
+ if(hasData(cy+'-01-01',td))years.push({k:'y',y:cy,m:null,cur:true});
+ for(let y=cy-1;y>=cy-3;y--)if(hasData(y+'-01-01',y+'-12-31'))years.push({k:'y',y,m:null});
+ let h='<h1 tabindex="-1">Mis resúmenes</h1>';
+ if(!months.length&&!years.length)return h+'<p class="empty">Tu primer resumen llegará cuando termine el mes.</p>';
+ const btn=w=>'<li><button class="row-btn" data-act="wr-open" data-k="'+w.k+'" data-y="'+w.y+'" data-m="'+(w.m==null?'':w.m)+'">'+esc(cap(wrapName(w)))+(w.cur?' (en curso)':'')+'</button></li>';
+ if(months.length)h+='<h2>Meses</h2><ul class="plain">'+months.map(btn).join('')+'</ul>';
+ return h+(years.length?'<h2>Años</h2><ul class="plain">'+years.map(btn).join('')+'</ul>':'');
 }
 
 /* ============ diálogos ============ */
@@ -747,6 +876,19 @@ function dialog(o){
 }
 const confirmD=(title,text,ok,danger)=>dialog({title,text,ok,danger}).then(v=>!!v);
 const infoD=(title,text)=>dialog({title,text,ok:'Entendido',cancel:false});
+function menu(title,items){
+ return new Promise(res=>{
+  const d=$('#dlg');dlgOpener=document.activeElement;
+  d.innerHTML='<div class="dlg"><h2 id="dlg-t" tabindex="-1">'+esc(title)+'</h2><div class="menu">'+items.map((it,i)=>'<button data-mi="'+i+'"'+(it.danger?' class="danger"':'')+'>'+esc(it.label)+'</button>').join('')+'<button data-mi="-1" class="ghost">Cancelar</button></div></div>';
+  d.setAttribute('aria-labelledby','dlg-t');d.removeAttribute('aria-describedby');
+  const done=v=>{d.onclick=null;d.oncancel=null;try{d.close()}catch(e){d.removeAttribute('open')}if(v===null){const op=dlgOpener;setTimeout(()=>{if(op&&document.body.contains(op))op.focus()},30)}res(v)};
+  d.onclick=e=>{const b=e.target.closest('[data-mi]');if(!b)return;const i=+b.dataset.mi;if(i<0)return done(null);const it=items[i];if(it.run)it.run();done(it.v)};
+  d.oncancel=e=>{e.preventDefault();done(null)};
+  if(d.showModal){try{d.showModal()}catch(e){d.setAttribute('open','')}}else d.setAttribute('open','');
+  setTimeout(()=>{const f=$('[data-mi]',d);if(f)f.focus()},40);
+ });
+}
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function pickFile(cb){const fi=$('#filein');fi.value='';fi.onchange=()=>{const f=fi.files&&fi.files[0];if(!f)return;const r=new FileReader();r.onload=()=>cb(String(r.result||''));r.onerror=()=>say('No he podido leer el archivo.');r.readAsText(f)};fi.click()}
 
 /* ============ exportar e importar ============ */
@@ -763,18 +905,17 @@ async function shareFile(name,text,title){
 }
 const backupText=()=>JSON.stringify({kind:'mf-backup',v:1,date:todayS(),data:st});
 function markBackup(){st.lastBackup=todayS();save()}
+function planMessage(pl,code){const a=pl.advisor||{};return 'Hola'+(pl.client?', '+pl.client:'')+'. Te paso tu plan de ahorro para que lo tengas siempre en el móvil.\n\n1. Abre este enlace en Safari: '+APP_URL+'\n2. Toca Compartir y elige «Añadir a pantalla de inicio». Si tu móvil es Android, ábrelo en Chrome y elige «Instalar aplicación».\n3. Abre la app desde el icono nuevo y sigue los pasos. Cuando te pida el plan, pega este código:\n\n'+code+'\n\nTus datos se quedan solo en tu móvil, nadie más los ve. Cualquier duda, me dices.'+(a.name?'\n\n'+a.name:'')}
 async function sendPlan(c){
  const pl=JSON.parse(JSON.stringify(c));pl.advisor={name:st.adv.name,org:st.adv.org,phone:st.adv.phone,email:st.adv.email};delete pl.example;
- const code=planCode(pl),name='plan-'+normS(pl.client||'cliente').replace(/[^a-z0-9]+/g,'-')+'.json',file=JSON.stringify({kind:'mf-plan',v:1,plan:pl});
- const v=await dialog({title:'Enviar el plan de '+(pl.client||'tu cliente'),text:'Elige cómo pasárselo. Tu cliente lo importa en su app desde Plan, «Importar el plan de mi asesor».',fields:[{k:'how',type:'select',label:'Cómo enviarlo',value:'share',options:[['share','Compartir el archivo (WhatsApp, correo…)'],['copy','Copiar un código para pegarlo'],['file','Descargar el archivo']]}],ok:'Continuar'});
- if(!v)return;
- if(v.how==='share'){if(!(await shareFile(name,file,'Plan de ahorro'))){say('Compartir no está disponible aquí. Copio el código.');copyText(code,'El código del plan')}}
- else if(v.how==='copy')copyText(code,'El código del plan');
- else if(!download(name,file))copyText(code,'El código del plan');
+ const code=planCode(pl),msg=planMessage(pl,code),name='plan-'+normS(pl.client||'cliente').replace(/[^a-z0-9]+/g,'-')+'.json',file=JSON.stringify({kind:'mf-plan',v:1,plan:pl});
+ await menu('Enviar el plan de '+(pl.client||'tu cliente'),[
+  {label:'Copiar el mensaje para WhatsApp, con el enlace y el código',v:'msg',run:()=>copyText(msg,'El mensaje')},
+  {label:'Compartir el archivo del plan',v:'share',run:()=>{shareFile(name,file,'Plan de ahorro').then(ok=>{if(!ok){say('Compartir no está disponible aquí.');copyText(msg,'El mensaje')}})}}]);
 }
 function importPlan(pl,opts){
  if(!pl||!Array.isArray(pl.items))throw new Error('plan');
- st.plan=pl;const td=todayS();
+ st.plan=pl;if(pl.profile)st.profile=pl.profile;const td=todayS();
  if(opts.pots){
   for(const it of pl.items){if(!it.pid)continue;const p=prod(it.pid)||PROD[PROD.length-1];
    let pot=st.pots.find(x=>x.planItem===it.id&&x.planId===pl.id);
@@ -787,71 +928,91 @@ function importPlan(pl,opts){
  save();
 }
 async function askImportPlan(){
- const v=await dialog({title:'Importar el plan de tu asesor',text:'Pega el código que te ha enviado o elige el archivo.',fields:[{k:'code',type:'textarea',label:'Código del plan'},{k:'file',type:'file',label:'Elegir archivo'},{k:'pots',type:'check',label:'Crear mis huchas con los productos del plan',value:true},{k:'movs',type:'check',label:'Añadir las aportaciones mensuales a mi calendario',value:true}],ok:'Importar',
+ const v=await dialog({title:'Importar el plan de tu asesor',text:'Pega el mensaje o el código que te ha enviado, o elige el archivo.',fields:[{k:'code',type:'textarea',label:'Mensaje o código del plan'},{k:'file',type:'file',label:'Elegir archivo'}],ok:'Importar',
   validate:v=>{try{const r=decodeAny(v.file||v.code);if(r.kind!=='plan')return'Eso es una copia de seguridad, no un plan.'}catch(e){return'No reconozco ese código. Pídele a tu asesor que te lo envíe de nuevo.'}}});
  if(!v)return;
  const r=decodeAny(v.file||v.code);if(!r.data.id)r.data.id=uid();
- if(st.demo){st=fix(blank());st.name=ui.keepName||''}
- importPlan(r.data,{pots:v.pots,movs:v.movs&&v.pots});
- say('Plan importado.');ui.preview=null;go('plan');
+ if(st.demo){const keep=st;st=fix(blank());st.name=keep.name;st.onboarded=keep.onboarded;st.adv=keep.adv;st.advisorMode=keep.advisorMode;st.clients=keep.clients}
+ importPlan(r.data,{pots:true,movs:true});
+ say('Plan importado. Ya tienes tus huchas y tus aportaciones.');ui.preview=null;
+ if(ui.view==='bienvenida'){ui.ob=3;render(true)}else go('plan');
 }
 
 /* ============ eventos ============ */
 document.addEventListener('click',async e=>{
+ const n=e.target.closest('[data-nav],#go-ajustes,.brand');
+ if(n){e.preventDefault();const v=n.dataset.nav||n.getAttribute('href').slice(1);ui.preview=null;if(v!=='apuntar')ui.editId=null;if(v==='clientes'&&ui.view!=='clientes')ui.editClient=null;go(v);return}
  const b=e.target.closest('[data-act]');if(!b||b.closest('#dlg'))return;
- const a=b.dataset.act,id=b.dataset.id;
- const P=()=>{ui.mode==='ano'?ui.py--:(ui.pm===0?(ui.pm=11,ui.py--):ui.pm--)};
+ await act(b.dataset.act,b.dataset);
+});
+function keepMeta(n,o){n.name=o.name;n.adv=o.adv;n.advisorMode=o.advisorMode;n.clients=o.clients;n.profile=o.profile;n.onboarded=true;return n}
+async function act(a,ds){
+ const id=ds.id;
  switch(a){
- case 'go':go(b.dataset.v);break;
- case 'mode':ui.mode=b.dataset.m;ui.focus=null;render(false);$('[data-act=mode][data-m='+ui.mode+']').focus();break;
- case 'per-prev':P();render(false);$('[data-act=per-prev]').focus();say(period().label);break;
+ case 'go':go(ds.v);break;
+ case 'mode':ui.mode=ds.m;render(false);$('[data-act=mode][data-m='+ui.mode+']').focus();break;
+ case 'per-prev':ui.mode==='ano'?ui.py--:(ui.pm===0?(ui.pm=11,ui.py--):ui.pm--);render(false);$('[data-act=per-prev]').focus();say(period().label);break;
  case 'per-next':ui.mode==='ano'?ui.py++:(ui.pm===11?(ui.pm=0,ui.py++):ui.pm++);render(false);$('[data-act=per-next]').focus();say(period().label);break;
  case 'q-go':quick();break;
  case 'mic':listen();break;
- case 'pc-save':{const p=ui.pending;ui.pending=null;const m=Object.assign({id:uid(),skip:[],created:Date.now()},{type:p.type,amt:p.amt,cat:p.cat,pot:p.pot,date:p.date,note:p.note||movWhat(p),rep:p.rep});st.movs.push(m);save();say('Guardado. '+describe(m));ui.focus='q';render(false);break}
+ case 'pc-save':{const p=ui.pending;ui.pending=null;const m=Object.assign({id:uid(),skip:[],created:Date.now()},{type:p.type,amt:p.amt,cat:p.cat,pot:p.pot,date:p.date,note:p.note||movWhat(p),rep:p.rep,imp:p.type==='gasto'&&p.rep.f!=='no'});st.movs.push(m);save();say('Guardado. '+describe(m));ui.focus='q';render(false);break}
  case 'pc-fix':ui.draft=draftFrom(ui.pending);ui.pending=null;ui.editId=null;ui.focus='f-amt';go('apuntar',false);break;
  case 'pc-cancel':ui.pending=null;ui.focus='q';render(false);say('Descartado.');break;
  case 'mov-save':saveDraft();break;
  case 'mov-clear':ui.draft=blankDraft();fillForm();$('#f-amt').focus();say('Formulario vacío.');break;
  case 'mov-cancel':ui.editId=null;ui.draft=null;render(true);break;
+ case 'mov-menu':{const m=st.movs.find(x=>x.id===id);if(!m)break;const rec=m.rep&&m.rep.f!=='no';const it=[{label:'Editar',v:'mov-edit'}];if(rec&&ds.skip)it.push({label:'Quitar solo el '+fDay(ds.d),v:'mov-skip'});it.push({label:rec?'Borrar todas sus fechas':'Borrar',v:'mov-del',danger:true});const v=await menu(movTitle(m)+', '+eur(m.amt),it);if(v)await act(v,{id,d:ds.d});break}
  case 'mov-edit':{const m=st.movs.find(x=>x.id===id);if(!m)break;ui.editId=id;ui.draft=draftFrom(m);ui.focus='f-amt';go('apuntar',false);say('Editando '+movTitle(m)+'.');break}
- case 'mov-del':{const m=st.movs.find(x=>x.id===id);if(!m)break;const rec=m.rep&&m.rep.f!=='no';if(await confirmD('¿Borrar «'+movTitle(m)+'»?',rec?'Se borrará la serie completa: todas sus fechas pasadas y futuras. Si solo quieres quitar un día, usa «Saltar esta fecha» en el calendario.':'Se borrará este apunte.','Borrar',true)){st.movs=st.movs.filter(x=>x.id!==id);if(ui.editId===id){ui.editId=null;ui.draft=null}save();say('Borrado.');ui.focus=ui.view==='calendario'?(ui.calList?null:'sel-h'):'last-h';render(false)}break}
- case 'mov-skip':{const m=st.movs.find(x=>x.id===id);if(!m)break;(m.skip=m.skip||[]).push(b.dataset.d);save();say('Quitado solo el '+fDay(b.dataset.d)+'. El resto de la serie sigue igual.');ui.focus=ui.calList?null:'sel-h';render(false);break}
+ case 'mov-del':{const m=st.movs.find(x=>x.id===id);if(!m)break;const rec=m.rep&&m.rep.f!=='no';if(await confirmD('¿Borrar «'+movTitle(m)+'»?',rec?'Se borran todas sus fechas, pasadas y futuras. Para quitar solo un día, usa «Quitar solo esa fecha» en el calendario.':'Se borrará este apunte.','Borrar',true)){st.movs=st.movs.filter(x=>x.id!==id);if(ui.editId===id){ui.editId=null;ui.draft=null}save();say('Borrado.');ui.focus=ui.view==='calendario'?(ui.calList?null:'sel-h'):'last-h';render(false)}break}
+ case 'mov-skip':{const m=st.movs.find(x=>x.id===id);if(!m)break;(m.skip=m.skip||[]).push(ds.d);save();say('Quitado solo el '+fDay(ds.d)+'. El resto sigue igual.');ui.focus=ui.calList?null:'sel-h';render(false);break}
  case 'cal-prev':ui.cm===0?(ui.cm=11,ui.cy--):ui.cm--;render(false);$('[data-act=cal-prev]').focus();say(cap(MES[ui.cm])+' de '+ui.cy);break;
  case 'cal-next':ui.cm===11?(ui.cm=0,ui.cy++):ui.cm++;render(false);$('[data-act=cal-next]').focus();say(cap(MES[ui.cm])+' de '+ui.cy);break;
- case 'cal-mode':ui.calList=b.dataset.l==='1';render(false);$('[data-act=cal-mode][data-l="'+(ui.calList?1:0)+'"]').focus();break;
- case 'day':ui.sel=b.dataset.d;render(false);{const el=$('#day-'+ui.sel);if(el)el.focus()}{const n=st.movs.reduce((a,m)=>a+occ(m,ui.sel,ui.sel).length,0);say(n?n+(n===1?' movimiento. Detalle debajo del calendario.':' movimientos. Detalle debajo del calendario.'):'Sin movimientos.')}break;
- case 'add-day':ui.editId=null;ui.draft=blankDraft();ui.draft.date=b.dataset.d;ui.focus='f-amt';go('apuntar',false);break;
- case 'pot-new':potDialog(null,b.dataset.hz);break;
+ case 'cal-mode':ui.calList=ds.l==='1';render(false);$('[data-act=cal-mode][data-l="'+(ui.calList?1:0)+'"]').focus();break;
+ case 'day':ui.sel=ds.d;render(false);{const el=$('#day-'+ui.sel);if(el)el.focus()}{const n=st.movs.reduce((a,m)=>a+occ(m,ui.sel,ui.sel).length,0);say(n?n+(n===1?' movimiento. Lo tienes debajo del calendario.':' movimientos. Los tienes debajo del calendario.'):'Sin movimientos.')}break;
+ case 'add-day':ui.editId=null;ui.draft=blankDraft();ui.draft.date=ds.d;ui.focus='f-amt';go('apuntar',false);break;
+ case 'pot-new':potDialog(null,ds.hz);break;
+ case 'pot-menu':{const p=potOf(id);if(!p)break;const v=await menu(p.name,[{label:'Actualizar saldo',v:'pot-bal'},{label:'Apuntar una aportación',v:'pot-add'},{label:'Editar',v:'pot-edit'},{label:'Borrar',v:'pot-del',danger:true}]);if(v)await act(v,{id});break}
  case 'pot-edit':potDialog(potOf(id));break;
- case 'pot-bal':{const p=potOf(id);if(!p)break;const v=await dialog({title:'Saldo de '+p.name,text:'Pon lo que tienes hoy en esta hucha. A partir de ahí se sumarán tus aportaciones.',fields:[{k:'bal',label:'Saldo actual (€)',mode:'decimal',value:String(potBal(p)).replace('.',',')}],ok:'Guardar',validate:v=>isFinite(num(v.bal))?null:'Escribe una cantidad.'});if(v){p.bal=r2(num(v.bal));p.balDate=todayS();p.balAt=Date.now();save();say('Saldo actualizado: '+eur(p.bal)+'.');ui.focus='pt-'+p.id;render(false)}break}
+ case 'pot-bal':{const p=potOf(id);if(!p)break;const v=await dialog({title:'Saldo de '+p.name,text:'Pon lo que tienes hoy en esta hucha. A partir de ahí se suman tus aportaciones.',fields:[{k:'bal',label:'Saldo actual (€)',mode:'decimal',value:String(potBal(p)).replace('.',',')}],ok:'Guardar',validate:v=>isFinite(num(v.bal))?null:'Escribe una cantidad.'});if(v){p.bal=r2(num(v.bal));p.balDate=todayS();p.balAt=Date.now();save();say('Saldo actualizado: '+eur(p.bal)+'.');ui.focus='pt-'+p.id;render(false)}break}
  case 'pot-add':{const p=potOf(id);if(!p)break;ui.editId=null;ui.draft=blankDraft();ui.draft.type=p.kind;ui.draft.pot=p.id;ui.draft.note='Aportación a '+p.name;ui.focus='f-amt';go('apuntar',false);break}
- case 'pot-del':{const p=potOf(id);if(!p)break;if(await confirmD('¿Borrar la hucha «'+p.name+'»?','Las aportaciones que tenga apuntadas se quedan, pero sin hucha.','Borrar',true)){st.pots=st.pots.filter(x=>x.id!==id);st.movs.forEach(m=>{if(m.pot===id)m.pot=''});save();say('Hucha borrada.');ui.focus='hz-'+p.hz;render(false)}break}
+ case 'pot-del':{const p=potOf(id);if(!p)break;if(await confirmD('¿Borrar la hucha «'+p.name+'»?','Las aportaciones apuntadas se quedan, pero sin hucha.','Borrar',true)){st.pots=st.pots.filter(x=>x.id!==id);st.movs.forEach(m=>{if(m.pot===id)m.pot=''});save();say('Hucha borrada.');ui.focus='hz-'+p.hz;render(false)}break}
  case 'plan-import':askImportPlan();break;
- case 'plan-remove':if(await confirmD('¿Quitar este plan?','Tus huchas y apuntes se quedan como están.','Quitar',true)){st.plan=null;save();render(true)}break;
  case 'ex-view':ui.preview=samplePlan();render(true);break;
- case 'own-view':ui.preview=st.plan;render(true);break;
- case 'prev-close':ui.preview=null;render(true);break;
- case 'cl-new':{const c={v:1,id:uid(),client:'',date:todayS(),intro:'',items:[{id:uid(),pid:'avz-flex',hz:'corto',monthly:'',initial:'',goal:'',goalDate:'',why:prod('avz-flex').uso}]};st.clients.unshift(c);save();ui.editClient=c.id;ui.focus='pe-client';render(false);break}
+ case 'prev-close':ui.preview=null;if(ui.backTo){ui.editClient=ui.backTo;ui.backTo=null}render(true);break;
+ case 'cl-new':{const c={v:1,id:uid(),client:'',profile:'particular',date:todayS(),intro:'',items:[{id:uid(),pid:'avz-flex',hz:'corto',monthly:'',initial:'',goal:'',goalDate:'',why:prod('avz-flex').uso}]};st.clients.unshift(c);save();ui.editClient=c.id;ui.focus='pe-client';render(false);break}
+ case 'cl-menu':{const c=st.clients.find(x=>x.id===id);if(!c)break;const v=await menu('Plan de '+(c.client||'cliente'),[{label:'Editar',v:'cl-edit'},{label:'Ver como lo verá el cliente',v:'cl-view'},{label:'Enviar al cliente',v:'cl-send'},{label:'Borrar',v:'cl-del',danger:true}]);if(v)await act(v,{id});break}
  case 'cl-edit':ui.editClient=id;render(true);break;
- case 'cl-close':{const c=st.clients.find(x=>x.id===ui.editClient);if(c&&!c.intro&&c.client){c.intro='Hola, '+c.client+'. Aquí tienes tu plan tal y como lo hablamos: qué producto usamos para cada objetivo, cuánto aportas y por qué lo hemos elegido. Si te surge cualquier duda, escríbeme.';save()}ui.editClient=null;render(true);break}
- case 'cl-view':{const c=st.clients.find(x=>x.id===id);if(!c)break;ui.preview=Object.assign({},c,{advisor:st.adv,intro:c.intro||('Hola'+(c.client?', '+c.client:'')+'. Aquí tienes tu plan tal y como lo hablamos.')});ui.backTo=ui.editClient;ui.editClient=null;render(true);break}
- case 'cl-send':{const c=st.clients.find(x=>x.id===id);if(c){if(!c.intro&&c.client){c.intro='Hola, '+c.client+'. Aquí tienes tu plan tal y como lo hablamos: qué producto usamos para cada objetivo, cuánto aportas y por qué lo hemos elegido. Si te surge cualquier duda, escríbeme.';save()}sendPlan(c)}break}
+ case 'cl-close':{const c=st.clients.find(x=>x.id===ui.editClient);if(c&&!c.intro&&c.client){c.intro=defIntro(c);save()}ui.editClient=null;render(true);break}
+ case 'cl-view':{const c=st.clients.find(x=>x.id===id);if(!c)break;ui.preview=Object.assign({},c,{advisor:st.adv,intro:c.intro||defIntro(c)});ui.backTo=ui.editClient;ui.editClient=null;render(true);break}
+ case 'cl-send':{const c=st.clients.find(x=>x.id===id);if(c){if(!c.intro&&c.client){c.intro=defIntro(c);save()}sendPlan(c)}break}
  case 'cl-del':{const c=st.clients.find(x=>x.id===id);if(c&&await confirmD('¿Borrar el plan de '+(c.client||'este cliente')+'?','Solo se borra de tu móvil. Si ya se lo enviaste, tu cliente lo conserva.','Borrar',true)){st.clients=st.clients.filter(x=>x.id!==id);save();render(true)}break}
  case 'pi-add':{const c=st.clients.find(x=>x.id===ui.editClient);if(!c)break;c.items.push({id:uid(),pid:'isp-toppias',hz:'largo',monthly:'',initial:'',goal:'',goalDate:'',why:prod('isp-toppias').uso});save();ui.focus='pi-'+(c.items.length-1)+'-pid';render(false);say('Producto añadido.');break}
- case 'pi-del':{const c=st.clients.find(x=>x.id===ui.editClient);if(!c)break;c.items.splice(+b.dataset.i,1);save();ui.focus='pi-add';render(false);say('Producto quitado.');break}
- case 'cat-add':{const t=b.dataset.t;const v=await dialog({title:'Nueva categoría de '+t,fields:[{k:'n',label:'Nombre'}],ok:'Añadir',validate:v=>v.n.trim()?null:'Escribe un nombre.'});if(v){st.cats[t].splice(st.cats[t].length-1,0,{id:'c'+uid(),n:v.n.trim()});save();render(false)}break}
- case 'cat-ren':{const t=b.dataset.t,c=st.cats[t].find(x=>x.id===id);if(!c)break;const v=await dialog({title:'Renombrar «'+c.n+'»',fields:[{k:'n',label:'Nuevo nombre',value:c.n}],ok:'Guardar',validate:v=>v.n.trim()?null:'Escribe un nombre.'});if(v){c.n=v.n.trim();save();render(false)}break}
- case 'cat-del':{const t=b.dataset.t,l=st.cats[t];if(l.length<=1){infoD('No se puede','Tiene que quedar al menos una categoría.');break}const c=l.find(x=>x.id===id);const rest=l.filter(x=>x.id!==id);const to=rest.find(x=>x.id===(t==='gasto'?'otrosg':'otrosi'))||rest[rest.length-1];if(await confirmD('¿Borrar «'+c.n+'»?','Sus apuntes pasarán a «'+to.n+'».','Borrar',true)){st.movs.forEach(m=>{if(m.type===t&&m.cat===id)m.cat=to.id});st.cats[t]=rest;save();render(false)}break}
- case 'bk-file':if(download('mis-finanzas-copia-'+todayS()+'.json',backupText())){markBackup();say('Copia descargada.');render(false)}else copyText(backupText(),'La copia');break;
- case 'bk-share':if(await shareFile('mis-finanzas-copia-'+todayS()+'.json',backupText(),'Copia de Mis Finanzas')){markBackup();render(false)}else{say('Compartir no está disponible aquí.');copyText(backupText(),'La copia');markBackup()}break;
- case 'bk-copy':copyText(backupText(),'La copia');markBackup();break;
- case 'bk-import':{const v=await dialog({title:'Recuperar una copia',text:'Esto sustituye todos los datos de este móvil por los de la copia.',fields:[{k:'file',type:'file',label:'Elegir archivo de copia'},{k:'code',type:'textarea',label:'O pega aquí el texto de la copia'}],ok:'Recuperar',danger:true,validate:v=>{try{const r=decodeAny(v.file||v.code);if(r.kind!=='backup')return'Eso es un plan, no una copia. Impórtalo desde Plan.'}catch(e){return'No reconozco esa copia.'}}});if(v){st=fix(decodeAny(v.file||v.code).data);save();say('Copia recuperada.');go('inicio')}break}
- case 'demo-clear':if(await confirmD('¿Empezar con tus datos?','Se borran los datos de ejemplo. Tus categorías se quedan listas para usar.','Empezar')){const n=st.name,adv=st.adv,am=st.advisorMode,cl=st.clients;st=fix(blank());st.name=n;st.adv=adv;st.advisorMode=am;st.clients=cl;save();say('Listo. Empieza apuntando tu primer ingreso o gasto.');ui.focus='q';go('inicio',false)}break;
- case 'demo-load':if(await confirmD('¿Cargar datos de ejemplo?','Se sustituirán tus datos actuales. Haz antes una copia si quieres conservarlos.','Cargar',true)){const n=st.name,adv=st.adv,am=st.advisorMode,cl=st.clients;st=seedDemo(fix(blank()));st.name=n;st.adv=adv;st.advisorMode=am;st.clients=cl;save();go('inicio')}break;
- case 'wipe':if(await confirmD('¿Borrar todos tus datos?','Se borra todo lo de este móvil: apuntes, huchas, planes y ajustes. No se puede deshacer.','Borrar todo',true)){st=fix(blank());save();say('Datos borrados.');go('inicio')}break;
+ case 'pi-del':{const c=st.clients.find(x=>x.id===ui.editClient);if(!c)break;c.items.splice(+ds.i,1);save();ui.focus='pi-add';render(false);say('Producto quitado.');break}
+ case 'cat-menu':{const t=ds.t,c=st.cats[t].find(x=>x.id===id);if(!c)break;const v=await menu(c.n,[{label:'Renombrar',v:'cat-ren'},{label:'Borrar',v:'cat-del',danger:true}]);if(v)await act(v,{id,t});break}
+ case 'cat-add':{const t=ds.t;const v=await dialog({title:'Nueva categoría de '+t,fields:[{k:'n',label:'Nombre'}],ok:'Añadir',validate:v=>v.n.trim()?null:'Escribe un nombre.'});if(v){st.cats[t].splice(st.cats[t].length-1,0,{id:'c'+uid(),n:v.n.trim()});save();render(false)}break}
+ case 'cat-ren':{const t=ds.t,c=st.cats[t].find(x=>x.id===id);if(!c)break;const v=await dialog({title:'Renombrar «'+c.n+'»',fields:[{k:'n',label:'Nuevo nombre',value:c.n}],ok:'Guardar',validate:v=>v.n.trim()?null:'Escribe un nombre.'});if(v){c.n=v.n.trim();save();render(false)}break}
+ case 'cat-del':{const t=ds.t,l=st.cats[t];if(l.length<=1){infoD('No se puede','Tiene que quedar al menos una categoría.');break}const c=l.find(x=>x.id===id);const rest=l.filter(x=>x.id!==id);const to=rest.find(x=>x.id===(t==='gasto'?'otrosg':'otrosi'))||rest[rest.length-1];if(await confirmD('¿Borrar «'+c.n+'»?','Sus apuntes pasarán a «'+to.n+'».','Borrar',true)){st.movs.forEach(m=>{if(m.type===t&&m.cat===id)m.cat=to.id});st.cats[t]=rest;save();render(false)}break}
+ case 'bk-menu':{const txt=backupText(),fn='mis-finanzas-copia-'+todayS()+'.json';await menu('Hacer una copia',[
+   {label:'Compartir el archivo (WhatsApp, correo o Archivos)',v:'share',run:()=>{shareFile(fn,txt,'Copia de Mis Finanzas').then(ok=>{if(ok){markBackup();render(false)}else{say('Compartir no está disponible aquí.');copyText(txt,'La copia');markBackup()}})}},
+   {label:'Copiar como texto',v:'copy',run:()=>{copyText(txt,'La copia');markBackup()}},
+   {label:'Descargar el archivo',v:'file',run:()=>{if(download(fn,txt)){markBackup();say('Copia descargada.')}else{copyText(txt,'La copia');markBackup()}}}]);break}
+ case 'bk-import':{const v=await dialog({title:'Recuperar una copia',text:'Esto sustituye todos los datos de este móvil por los de la copia.',fields:[{k:'file',type:'file',label:'Elegir archivo de copia'},{k:'code',type:'textarea',label:'O pega aquí el texto de la copia'}],ok:'Recuperar',danger:true,validate:v=>{try{const r=decodeAny(v.file||v.code);if(r.kind!=='backup')return'Eso es un plan, no una copia. Impórtalo desde Mi plan.'}catch(e){return'No reconozco esa copia.'}}});if(v){st=fix(decodeAny(v.file||v.code).data);st.onboarded=true;save();say('Copia recuperada.');go('inicio')}break}
+ case 'demo-clear':if(await confirmD('¿Empezar con tus datos?','Se borran los datos de ejemplo. Tus categorías y planes de clientes se quedan.','Empezar')){st=keepMeta(fix(blank()),st);save();say('Listo. Empieza apuntando tu primer ingreso o gasto.');ui.focus='q';go('inicio',false)}break;
+ case 'demo-load':if(await confirmD('¿Cargar datos de ejemplo?','Se sustituyen tus apuntes y huchas actuales. Haz antes una copia si quieres conservarlos.','Cargar',true)){st=keepMeta(seedDemo(fix(blank())),st);save();go('inicio')}break;
+ case 'wipe':if(await confirmD('¿Borrar todos tus datos?','Se borra todo lo de este móvil: apuntes, huchas, plan y ajustes. No se puede deshacer.','Borrar todo',true)){st=fix(blank());save();ui.ob=0;say('Datos borrados.');go('inicio')}break;
+ case 'adv-unlock':{const v=await dialog({title:'Acceso para asesores',text:'Escribe tu código de asesor.',fields:[{k:'c',label:'Código',type:'password',mode:'numeric'}],ok:'Entrar'});if(!v)break;let ok=false;try{ok=(await sha(String(v.c).replace(/\s+/g,'')))===ADV_HASH}catch(e){}if(ok){st.advisorMode=true;save();say('Modo asesor activado.');go('clientes')}else infoD('Código incorrecto','Ese código no es válido.');break}
+ case 'adv-lock':if(await confirmD('¿Salir del modo asesor?','Tus planes de clientes se quedan guardados. Para volver necesitarás tu código.','Salir')){st.advisorMode=false;save();ui.editClient=null;ui.preview=null;go('inicio')}break;
+ case 'ob-next':{if(ui.ob===1){const n=$('#ob-name');if(n)st.name=n.value.trim();const r=$('input[name=ob-prof]:checked');if(r)st.profile=r.value;save()}ui.ob=Math.min(3,(ui.ob||0)+1);render(true);break}
+ case 'ob-back':ui.ob=Math.max(0,(ui.ob||0)-1);render(true);break;
+ case 'ob-skip':case 'ob-done':st.onboarded=true;save();ui.ob=0;ui.focus='q';go('inicio',false);break;
+ case 'ob-replay':ui.ob=0;go('bienvenida');break;
+ case 'wr-open':{const w={k:ds.k,y:+ds.y,m:ds.m===''||ds.m==null?null:+ds.m};ui.wrap=w;ui.wi=0;if(w.k==='m'){const k=mkey(w.y,w.m);if(!st.seen.m.includes(k))st.seen.m.push(k)}else if(!st.seen.y.includes(String(w.y)))st.seen.y.push(String(w.y));save();go('resumen');break}
+ case 'wr-next':ui.wi=(ui.wi||0)+1;ui.focus='st-t';render(false);window.scrollTo(0,0);break;
+ case 'wr-prev':ui.wi=Math.max(0,(ui.wi||0)-1);ui.focus='st-t';render(false);window.scrollTo(0,0);break;
+ case 'wr-close':ui.wrap=null;go('inicio');break;
  }
-});
+}
+const defIntro=c=>'Hola, '+c.client+'. Aquí tienes tu plan tal y como lo hablamos: qué producto usamos para cada objetivo, cuánto aportas y por qué lo hemos elegido. Si te surge cualquier duda, escríbeme.';
 async function potDialog(p,hz){
  const isNew=!p;p=p||{name:'',hz:hz||'corto',kind:'ahorro',pid:'',ent:'',bal:0,goal:'',goalDate:'',rate:''};
  const v=await dialog({title:isNew?'Nueva hucha':'Editar «'+p.name+'»',fields:[
@@ -888,33 +1049,40 @@ function listen(){
   r.start()}catch(e){say('El dictado de la app no está disponible aquí. Usa el micrófono del teclado.')}
 }
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q'){e.preventDefault();quick()}});
-document.addEventListener('input',e=>{
- const t=e.target;
- if(t.closest('#f-mov')){readDraft();if(t.id==='f-amt')t.removeAttribute('aria-invalid');if(t.name==='ftype'||t.id==='f-rep')formUI();else{const s=$('#f-sum');if(s){formUI()}}return}
+function onForm(t){
+ if(t.id==='f-imp'&&ui.draft)ui.draft.impTouched=true;
+ readDraft();if(t.id==='f-amt')t.removeAttribute('aria-invalid');
+ const d=ui.draft;if(t.id==='f-rep'&&d&&d.type==='gasto'&&!d.impTouched){d.imp=d.rf!=='no';$('#f-imp').checked=d.imp}
+ formUI();
+}
+function onPlanEd(t){
+ const c=st.clients.find(x=>x.id===ui.editClient);if(!c)return;
+ if(t.dataset.k)c[t.dataset.k]=t.value;
+ if(t.dataset.ik){const i=+t.closest('[data-i]').dataset.i,it=c.items[i];if(!it)return;const k=t.dataset.ik;
+  if(k==='pid'){if(it.pid===t.value)return;const old=prod(it.pid),np=prod(t.value);if(!it.why||(old&&it.why===old.uso))it.why=np?np.uso:'';it.pid=t.value;if(np&&np.id!=='otro')it.hz=np.hz;save();ui.focus=t.id;render(false);say('Producto cambiado a '+(np?np.ent+' '+np.name:'otro producto')+'.');return}
+  it[k]=['monthly','initial','goal'].includes(k)?(t.value===''?'':(isFinite(num(t.value))?num(t.value):t.value)):t.value}
+ clearTimeout(window.__pe);window.__pe=setTimeout(save,300);
+}
+function onField(e){
+ const t=e.target;if(!t||!t.closest)return;
+ if(t.closest('#f-mov'))return onForm(t);
  if(t.type==='range'&&t.dataset.pot){const p=potOf(t.dataset.pot);if(p){const v=+t.value;t.setAttribute('aria-valuetext',eur(v)+' al mes');$('#so-'+p.id).textContent=sim(p,v)}return}
- if(t.closest('#plan-ed')){const c=st.clients.find(x=>x.id===ui.editClient);if(!c)return;
-  if(t.dataset.k)c[t.dataset.k]=t.value;
-  if(t.dataset.ik){const i=+t.closest('[data-i]').dataset.i,it=c.items[i];if(!it)return;const k=t.dataset.ik;
-   if(k==='pid'){const old=prod(it.pid),np=prod(t.value);if(!it.why||(old&&it.why===old.uso))it.why=np?np.uso:'';it.pid=t.value;if(np&&np.id!=='otro')it.hz=np.hz;save();ui.focus=t.id;render(false);say('Producto cambiado a '+(np?np.ent+' '+np.name:'otro producto')+'.');return}
-   it[k]=['monthly','initial','goal'].includes(k)?(t.value===''?'':(isFinite(num(t.value))?num(t.value):t.value)):t.value}
-  clearTimeout(window.__pe);window.__pe=setTimeout(save,300);return}
- if(t.dataset.s==='name'){st.name=t.value;save();return}
+ if(t.closest('#plan-ed'))return onPlanEd(t);
+ if(t.dataset.s){st[t.dataset.s]=t.value;save();return}
  if(t.dataset.a){st.adv[t.dataset.a]=t.value;save();return}
-});
-document.addEventListener('change',e=>{const t=e.target;
- if(t.id==='s-adv'){st.advisorMode=t.checked;save();ui.focus='s-adv';render(false);say(t.checked?'Modo asesor activado. Tienes los planes de tus clientes en la pestaña Plan.':'Modo asesor desactivado.');return}
- if(t.closest&&t.closest('#plan-ed')&&t.tagName==='SELECT'&&t.dataset.ik==='pid'){t.dispatchEvent(new Event('input',{bubbles:true}))}
-});
-$$('.tabs a,#go-ajustes,.brand').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const v=a.getAttribute('href').slice(1);ui.preview=null;if(v!=='apuntar'){ui.editId=null}if(v==='plan'&&ui.view!=='plan')ui.editClient=null;go(v)}));
+}
+document.addEventListener('input',onField);
+document.addEventListener('change',e=>{const t=e.target;if(t&&(t.type==='checkbox'||t.type==='radio'||t.tagName==='SELECT'))onField(e)});
 
 /* ============ arranque ============ */
-st=load();
-if(!st){st=seedDemo(fix(blank()));save()}else st=fix(st);
+st=fix(load());
+save();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-const h0=location.hash.slice(1);ui.view=VIEWS.includes(h0)?h0:'inicio';
+ui.view=allowed(location.hash.slice(1)||'inicio');
 render(false);
-window.__mf={parse,occ,totals,potBal,planCode,st:()=>st,ui};
+setTimeout(()=>{if(ui.view!=='inicio')return;const msgs=[],L=importantSoon();if(L.length)msgs.push('Recuerda: '+L.map(([d,m])=>movTitle(m)+', '+eur(m.amt)+', '+whenTxt(d)).join('; ')+'.');const w=pendingWrap();if(w)msgs.push('Ya tienes tu resumen de '+wrapName(w)+'.');if(msgs.length)say(msgs.join(' '))},1200);
+window.__mf={parse,occ,totals,potBal,planCode,sha,st:()=>st,ui};
 }
 </script>
 </body>

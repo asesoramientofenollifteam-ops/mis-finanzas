@@ -1,5 +1,5 @@
 // Mis Finanzas: funciona sin conexión. Sube VERSION cada vez que publiques cambios.
-const VERSION = 'mf-1.0.1';
+const VERSION = 'mf-1.1.0';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
