@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Mis Finanzas">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
+<script>try{if(/^#p[01]=/.test(location.hash)&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))&&navigator.standalone!==true){var l=document.querySelector("link[rel=manifest]");if(l)l.remove()}}catch(e){}</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>
@@ -171,6 +172,7 @@ details.prod h4{font:600 16px Inter,sans-serif;margin:14px 0 4px}
 .story.mint .pri{background:var(--fink);color:var(--fbg);border-color:var(--fink)}
 .story .link{color:inherit;align-self:flex-start}
 @media (prefers-reduced-motion:no-preference){.story{animation:rise .35s ease}@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
+.steps{padding-left:22px;margin:8px 0 16px}.steps li{margin:8px 0}
 @media (max-width:380px){.seg{grid-template-columns:repeat(2,minmax(0,1fr))}.trio b{font-size:18px}}
 @media (prefers-reduced-motion:no-preference){.meter i,.split i{transition:width .4s ease}}
 </style>
@@ -321,7 +323,7 @@ function sanitizePlan(pl){
  return{v:1,id:cleanStr(pl.id||uid(),40),client:cleanStr(pl.client,60),profile:['particular','autonomo','empresa'].includes(pl.profile)?pl.profile:'particular',date:isDate(pl.date)?pl.date:todayS(),intro:cleanStr(pl.intro,1500),
   advisor:{name:cleanStr(a.name,80),org:cleanStr(a.org,80),phone:cleanStr(a.phone,30),email:cleanStr(a.email,120)},
   tax:t?{iva:[21,10,4,0].includes(+t.iva)?+t.iva:21,irpf:['m130','ret15','ret7','none'].includes(t.irpf)?t.irpf:'m130',is:['micro','erd','nueva','general'].includes(t.is)?t.is:'micro'}:undefined,
-  example:!!pl.example,
+  example:!!pl.example,rev:isFinite(+pl.rev)?+pl.rev:0,
   items:pl.items.slice(0,30).filter(it=>it&&typeof it==='object').map(it=>({id:cleanStr(it.id||uid(),40),pid:prod(it.pid)?it.pid:'otro',hz:HZK.includes(it.hz)?it.hz:'corto',monthly:cleanNum(it.monthly),initial:cleanNum(it.initial),goal:cleanNum(it.goal),goalDate:isDate(it.goalDate)?it.goalDate:'',why:cleanStr(it.why,1500),name:cleanStr(it.name,80),ent:cleanStr(it.ent,80),text:cleanStr(it.text,1500)}))};
 }
 function seedDemo(s){
@@ -523,8 +525,8 @@ const describe=m=>describe0(m).replace(/\s+/g,' ').trim();
 const describe0=m=>TYPES[m.type]+' de '+eur(m.amt)+(m.type==='gasto'||m.type==='ingreso'?' en '+(catName(m.type,m.cat)||'sin categoría'):m.pot&&potOf(m.pot)?' a '+potOf(m.pot).name:'')+(m.note&&m.note!==movWhat(m)?', «'+m.note+'»':'')+', '+(m.date===todayS()?'hoy':fDay(m.date))+'. '+((m.rep&&m.rep.f!=='no')?repText(m)+'.':'')+ivaNote(m);
 
 /* ============ interfaz: estado de pantalla ============ */
-const VIEWS=['inicio','apuntar','calendario','ahorro','plan','clientes','ajustes','detalle','resumen','resumenes','bienvenida','impuestos'];
-const TITLES={inicio:'Inicio',apuntar:'Apuntar',calendario:'Calendario',ahorro:'Ahorro',plan:'Mi plan',clientes:'Clientes',ajustes:'Ajustes',detalle:'Detalle del mes',resumen:'Resumen',resumenes:'Mis resúmenes',bienvenida:'Bienvenida',impuestos:'Impuestos'};
+const VIEWS=['inicio','apuntar','calendario','ahorro','plan','clientes','ajustes','detalle','resumen','resumenes','bienvenida','impuestos','llegada'];
+const TITLES={inicio:'Inicio',apuntar:'Apuntar',calendario:'Calendario',ahorro:'Ahorro',plan:'Mi plan',clientes:'Clientes',ajustes:'Ajustes',detalle:'Detalle del mes',resumen:'Resumen',resumenes:'Mis resúmenes',bienvenida:'Bienvenida',impuestos:'Impuestos',llegada:'Tu plan'};
 const ADV_ONLY=['ahorro','clientes'];
 const APP_URL='https://asesoramientofenollifteam-ops.github.io/mis-finanzas/';
 const ADV_HASH='894c1c1b3a031461835bcaee9e60358ddc603ed8f75bccd60d3d366d739f8ae0';
@@ -537,18 +539,18 @@ const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').match
 const ICONS={inicio:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',apuntar:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',calendario:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',ahorro:'<path d="M5 20V14M12 20V9M19 20V4"/>',plan:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',clientes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.8 3.1 2.6 3.5 5.2"/>'};
 const navItems=()=>st.advisorMode?[['inicio','Inicio'],['apuntar','Apuntar'],['calendario','Calendario'],['ahorro','Ahorro'],['clientes','Clientes']]:[['inicio','Inicio'],['apuntar','Apuntar'],['calendario','Calendario'],['plan','Mi plan']];
 function renderNav(){
- const n=$('#nav'),hide=ui.view==='bienvenida'||ui.view==='resumen';n.hidden=hide;if(hide)return;
+ const n=$('#nav'),hide=ui.view==='bienvenida'||ui.view==='resumen'||ui.view==='llegada';n.hidden=hide;if(hide)return;
  const items=navItems(),cur=['detalle','resumenes','impuestos'].includes(ui.view)?'inicio':ui.view;n.style.setProperty('--n',items.length);
  n.innerHTML=items.map(([v,l])=>'<a href="#'+v+'" data-nav="'+v+'"'+(v===cur?' aria-current="page"':'')+'><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+ICONS[v]+'</svg>'+l+'</a>').join('');
 }
-function allowed(v){if(!VIEWS.includes(v))v='inicio';if(!st.onboarded)return'bienvenida';if(!st.advisorMode&&ADV_ONLY.includes(v))v='plan';return v}
+function allowed(v){if(!VIEWS.includes(v))v='inicio';if(v==='llegada')return v;if(!st.onboarded)return'bienvenida';if(!st.advisorMode&&ADV_ONLY.includes(v))v='plan';return v}
 function go(v,focus){v=allowed(v);ui.view=v;if(location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){}}render(focus!==false)}
-window.addEventListener('hashchange',()=>{const v=allowed(location.hash.slice(1));if(v!==ui.view){ui.view=v;render(true)}});
+window.addEventListener('hashchange',()=>{if(/^#p[01]=/.test(location.hash)){handleLink();return}const v=allowed(location.hash.slice(1));if(v!==ui.view){ui.view=v;render(true)}});
 
 function render(moveFocus){
  const app=$('#app');
  try{
-  const f={inicio:vInicio,apuntar:vApuntar,calendario:vCal,ahorro:vAhorro,plan:vMiPlan,clientes:vClientes,ajustes:vAjustes,detalle:vDetalle,resumen:vResumen,resumenes:vResumenes,bienvenida:vBienvenida,impuestos:vImpuestos}[ui.view]||vInicio;
+  const f={inicio:vInicio,apuntar:vApuntar,calendario:vCal,ahorro:vAhorro,plan:vMiPlan,clientes:vClientes,ajustes:vAjustes,detalle:vDetalle,resumen:vResumen,resumenes:vResumenes,bienvenida:vBienvenida,impuestos:vImpuestos,llegada:vLlegada}[ui.view]||vInicio;
   app.innerHTML=banner()+f();
  }catch(e){app.innerHTML='<h1 tabindex="-1">Algo ha fallado</h1><p>'+esc(e.message)+'</p><p>Tus datos siguen guardados. Si quieres, guarda una copia ahora.</p><div class="btns"><button class="pri" data-act="go" data-v="inicio">Volver al inicio</button><button data-act="bk-menu">Hacer una copia</button></div>';console.error(e)}
  renderNav();
@@ -560,7 +562,7 @@ function render(moveFocus){
  if(moveFocus){const h=$('#app h1');if(h)h.focus({preventScroll:false});window.scrollTo(0,0)}
 }
 function banner(){
- if(ui.view==='bienvenida'||ui.view==='resumen')return'';
+ if(ui.view==='bienvenida'||ui.view==='resumen'||ui.view==='llegada')return'';
  let h='';
  if(ui.undo)h+='<div class="banner" role="region" aria-label="Deshacer"><p>Has borrado '+esc(ui.undo.label)+'.</p><button data-act="undo" id="undo-btn">Deshacer</button></div>';
  if(st.demo)h+='<div class="banner" role="region" aria-label="Aviso"><p>Estás viendo <b>datos de ejemplo</b>.</p><button data-act="demo-clear">Empezar con mis datos</button></div>';
@@ -841,21 +843,21 @@ function potRow(p){
 function vMiPlan(){
  if(ui.preview)return previewWrap();
  let h='<h1 tabindex="-1">Mi plan</h1>';const pl=st.plan;
- if(!pl)return h+'<p style="margin-top:12px">Cuando tu asesor te prepare tu plan de ahorro, lo verás aquí: qué producto tienes para cada objetivo, cuánto aportas y cómo vas.</p><div class="btns"><button class="pri" data-act="plan-import">Importar el plan de mi asesor</button><button data-act="ex-view">Ver un ejemplo</button></div>';
+ if(!pl)return h+'<p style="margin-top:12px">Cuando tu asesor te prepare tu plan de ahorro, lo verás aquí: qué producto tienes para cada objetivo, cuánto aportas y cómo vas.</p><div class="btns"><button class="pri" data-act="plan-paste">Pegar mi plan</button><button data-act="plan-import">Otras formas de importar</button><button data-act="ex-view">Ver un ejemplo</button></div><p class="hint">Si tu asesor te ha enviado un enlace, ábrelo, toca «Ya tenía la app instalada» y «Copiar mi plan». Después pulsa «Pegar mi plan».</p>';
  const a=pl.advisor||{},tot=st.pots.reduce((x,p)=>x+potBal(p),0),mon=st.pots.reduce((x,p)=>x+potMonthly(p),0);
  h+='<p class="hint" style="margin-top:8px">Preparado por '+esc(a.name||'tu asesor')+(a.org?' ('+esc(a.org)+')':'')+(pl.date?' · '+esc(fDate(pl.date)):'')+'</p>';
  h+='<section class="field" aria-labelledby="mp-t"><h2 class="lbl" id="mp-t" style="margin:0">Tienes ahorrado e invertido</h2><p class="big">'+eur(tot)+'</p><p style="margin:0">'+(mon>0?'Cada mes apartas '+eur(mon)+'.':'Tu plan se basa en aportaciones puntuales.')+'</p></section>';
  h+=contactButtons('Hola, quería comentarte una cosa de mi plan.');
  h+='<h2>Tus huchas</h2>'+(st.pots.length?'<ul class="list">'+st.pots.map(potRow).join('')+'</ul><p class="hint">Si el saldo real de alguna es distinto, pulsa Actualizar y pon lo que tienes hoy.</p>':'<p class="empty">Aún no tienes huchas.</p>');
  h+='<h2>Por qué tienes cada producto</h2>'+(pl.intro?'<p>'+esc(pl.intro)+'</p>':'')+planSections(pl,3);
- return h+'<div class="btns"><button class="ghost" data-act="plan-import">Importar un plan nuevo</button></div>';
+ return h+'<h2>¿Te ha enviado tu asesor un plan nuevo?</h2><p>Abre su enlace, toca «Ya tenía la app instalada» y «Copiar mi plan». Después vuelve aquí y pulsa este botón.</p><div class="btns"><button class="pri" data-act="plan-paste">Pegar plan nuevo</button><button class="ghost" data-act="plan-import">Otras formas de importar</button></div>';
 }
 function vClientes(){
  if(ui.preview)return previewWrap();
  if(ui.editClient)return planEditor();
  let h='<h1 tabindex="-1">Planes de clientes</h1><p class="hint" style="margin-top:8px">Prepara el plan de cada cliente y envíaselo. Se guardan solo en tu móvil.</p>';
  if(!st.adv.name)h+='<p class="warn">Pon tu nombre y teléfono en Ajustes para que salgan en los planes.</p>';
- h+=st.clients.length?'<ul class="list">'+st.clients.map(c=>'<li><div class="t"><b>'+esc(c.client||'Sin nombre')+'</b><span>'+esc(PROFILES[c.profile||'particular']+' · '+(c.items||[]).length+((c.items||[]).length===1?' producto':' productos')+(c.date?' · '+fDate(c.date):''))+'</span></div><button class="opt" data-act="cl-menu" data-id="'+esc(c.id)+'" aria-label="Opciones del plan de '+esc(c.client||'cliente')+'">Opciones</button></li>').join('')+'</ul>':'<p class="empty">Todavía no has preparado ningún plan.</p>';
+ h+=st.clients.length?'<ul class="list">'+st.clients.map(c=>'<li><div class="t"><b>'+esc(c.client||'Sin nombre')+'</b><span>'+esc(PROFILES[c.profile||'particular']+' · '+(c.items||[]).length+((c.items||[]).length===1?' producto':' productos')+(c.sent?' · enviado el '+fDate(c.sent):' · sin enviar'))+'</span></div><button class="opt" data-act="cl-menu" data-id="'+esc(c.id)+'" aria-label="Opciones del plan de '+esc(c.client||'cliente')+'">Opciones</button></li>').join('')+'</ul>':'<p class="empty">Todavía no has preparado ningún plan.</p>';
  return h+'<div class="btns"><button class="pri" data-act="cl-new">Nuevo plan</button><button data-act="ex-view">Ver un ejemplo</button></div>';
 }
 function planEditor(){
@@ -904,13 +906,13 @@ function vAjustes(){
  if(st.advisorMode)h+='<h2>Modo asesor</h2><p class="hint">Tus datos de contacto salen en los planes que envías.</p><label for="s-aname">Tu nombre como asesor</label><input id="s-aname" data-a="name" value="'+esc(st.adv.name)+'"><label for="s-aorg">Entidad</label><input id="s-aorg" data-a="org" value="'+esc(st.adv.org)+'" placeholder="Por ejemplo, OVB Murcia"><label for="s-aph">Teléfono</label><input id="s-aph" data-a="phone" type="tel" value="'+esc(st.adv.phone)+'"><label for="s-aem">Correo</label><input id="s-aem" data-a="email" type="email" value="'+esc(st.adv.email)+'"><div class="btns">'+(st.demo?'':'<button data-act="demo-load">Cargar datos de ejemplo</button>')+'<button data-act="adv-lock">Salir del modo asesor</button></div>';
  h+='<h2>Borrar datos</h2><div class="btns"><button class="danger" data-act="wipe">Borrar todos mis datos</button></div>';
  if(!st.advisorMode)h+='<p style="margin-top:28px"><button class="link" data-act="adv-unlock">Acceso para asesores</button></p>';
- return h+'<p class="hint" style="margin-top:16px">Mis Finanzas · versión 1.3</p>';
+ return h+'<p class="hint" style="margin-top:16px">Mis Finanzas · versión 1.4</p>';
 }
 
 /* ============ vista: bienvenida ============ */
 function vBienvenida(){
  const s=ui.ob||0,step='<p class="kick">Paso '+(s+1)+' de 4</p>',skip='<button class="link" data-act="ob-skip">Saltar la guía</button>';
- if(s===0)return '<section class="onb">'+step+'<h1 tabindex="-1">Bienvenido a Mis Finanzas</h1><p>Aquí vas a ver cómo van tus finanzas: lo que entra, lo que sale y lo que apartas cada mes.</p><p>Tus datos se guardan solo en este móvil. Nadie más los ve, tampoco tu asesor.</p><div class="btns"><button class="pri" data-act="ob-next">Empezar</button></div>'+skip+'</section>';
+ if(s===0)return '<section class="onb">'+step+'<h1 tabindex="-1">Bienvenido a Mis Finanzas</h1><p>Aquí vas a ver cómo van tus finanzas: lo que entra, lo que sale y lo que apartas cada mes.</p><p>Tus datos se guardan solo en este móvil. Nadie más los ve, tampoco tu asesor.</p>'+(st.plan?'<p><b>'+esc((st.plan.advisor&&st.plan.advisor.name)||'Tu asesor')+' ya te ha preparado tu plan: está dentro de la app.</b></p>':'')+'<div class="btns"><button class="pri" data-act="ob-next">Empezar</button></div>'+skip+'</section>';
  if(s===1)return '<section class="onb">'+step+'<h1 tabindex="-1">Cuéntanos un poco</h1><label for="ob-name">¿Cómo te llamas?</label><input id="ob-name" value="'+esc(st.name)+'" autocomplete="given-name"><fieldset style="margin-top:8px"><legend>¿Cuál es tu situación?</legend>'+[['particular','Trabajo por cuenta ajena'],['autonomo','Soy autónomo'],['empresa','Tengo una empresa']].map(([k,l])=>'<label class="check"><input type="radio" name="ob-prof" value="'+k+'"'+(st.profile===k?' checked':'')+'> <span>'+l+'</span></label>').join('')+'</fieldset><div class="btns"><button class="pri" data-act="ob-next">Siguiente</button><button data-act="ob-back">Atrás</button></div>'+skip+'</section>';
  if(s===2)return '<section class="onb">'+step+'<h1 tabindex="-1">Tu plan de ahorro</h1><p>'+(st.plan?'Ya tienes tu plan importado. Lo verás en la pestaña Mi plan.':'Si tu asesor te ha enviado tu plan, impórtalo ahora: verás tus huchas y por qué tienes cada producto.')+'</p><div class="btns">'+(st.plan?'<button class="pri" data-act="ob-next">Siguiente</button>':'<button class="pri" data-act="plan-import">Importar mi plan</button><button data-act="ob-next">Lo haré más tarde</button>')+'<button data-act="ob-back">Atrás</button></div>'+skip+'</section>';
  return '<section class="onb">'+step+'<h1 tabindex="-1">Apuntar es muy fácil</h1><p>Escribe o dicta una frase como «20 euros gasolina» o «cobro la nómina el día 28 cada mes», y la app lo entiende.</p><p>Para abrirla con la voz, di «Oye Siri, abre Mis Finanzas».</p>'+(standalone?'':'<p class="warn">Importante: añade la app a tu pantalla de inicio y ábrela siempre desde ese icono. En Safari, toca Compartir y elige «Añadir a pantalla de inicio».</p>')+'<p>Al acabar cada mes tendrás tu resumen esperándote al abrir la app.</p><div class="btns"><button class="pri" data-act="ob-done">Ir al inicio</button><button data-act="ob-back">Atrás</button></div></section>';
@@ -972,6 +974,7 @@ function dialog(o){
    if(f.type==='select')return '<label for="'+id+'">'+esc(f.label)+'</label><select id="'+id+'" data-f="'+f.k+'">'+f.options.map(op=>'<option value="'+esc(op[0])+'"'+(op[0]===f.value?' selected':'')+'>'+esc(op[1])+'</option>').join('')+'</select>';
    if(f.type==='textarea')return '<label for="'+id+'">'+esc(f.label)+'</label><textarea id="'+id+'" data-f="'+f.k+'"'+(f.ro?' readonly':'')+'>'+esc(f.value||'')+'</textarea>';
    if(f.type==='check')return '<label class="check"><input type="checkbox" id="'+id+'" data-f="'+f.k+'"'+(f.value?' checked':'')+'> <span>'+esc(f.label)+'</span></label>';
+   if(f.type==='paste')return '<button data-dact="paste" data-target="dg-'+(i-1)+'">'+esc(f.label)+'</button>';
    if(f.type==='file')return '<button id="'+id+'" data-f="'+f.k+'" data-dact="file">'+esc(f.label)+'</button><p class="hint" id="'+id+'-s" style="margin:6px 0 0"></p>';
    return '<label for="'+id+'">'+esc(f.label)+'</label><input id="'+id+'" data-f="'+f.k+'" type="'+(f.type||'text')+'"'+(f.mode?' inputmode="'+f.mode+'"':'')+' value="'+esc(f.value==null?'':f.value)+'" autocomplete="off">'+(f.hint?'<p class="hint" style="margin:4px 0 0">'+esc(f.hint)+'</p>':'')}).join('');
   d.innerHTML='<div class="dlg"><h2 id="dlg-t" tabindex="-1">'+esc(o.title)+'</h2>'+(o.text?'<p id="dlg-d">'+esc(o.text)+'</p>':'')+F+'<div class="btns">'+(o.cancel===false?'':'<button data-dact="no">'+esc(o.cancel||'Cancelar')+'</button>')+'<button class="'+(o.danger?'danger':'pri')+'" data-dact="ok">'+esc(o.ok||'Aceptar')+'</button></div></div>';
@@ -979,6 +982,7 @@ function dialog(o){
   let fileText=null;
   const done=v=>{d.onclick=null;d.oncancel=null;try{d.close()}catch(e){d.removeAttribute('open')}const op=dlgOpener;setTimeout(()=>{if(op&&document.body.contains(op))op.focus();else{const h=$('#app h1');if(h)h.focus()}},30);res(v)};
   d.onclick=e=>{const b=e.target.closest('[data-dact]');if(!b)return;const a=b.dataset.dact;
+   if(a==='paste'){const ta=$('#'+b.dataset.target,d);try{navigator.clipboard.readText().then(x=>{if(ta){ta.value=x;say('Pegado.')}}).catch(()=>say('No he podido pegar solo. Mantén el dedo en el recuadro y elige Pegar.'))}catch(e){say('No he podido pegar solo. Mantén el dedo en el recuadro y elige Pegar.')}return}
    if(a==='file'){pickFile(txt=>{fileText=txt;const s=$('#'+b.id+'-s');if(s)s.textContent='Archivo cargado.';say('Archivo cargado.')});return}
    if(a==='no')return done(null);
    const v={};$$('[data-f]',d).forEach(el=>{v[el.dataset.f]=el.type==='checkbox'?el.checked:el.dataset.dact==='file'?fileText:el.value});
@@ -1010,7 +1014,7 @@ function pickFile(cb){const fi=$('#filein');fi.value='';fi.onchange=()=>{const f
 const b64e=s=>{const b=new TextEncoder().encode(s);let bin='';for(let i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(bin)};
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s+/g,'')),c=>c.charCodeAt(0)));
 const planCode=pl=>'MFPLAN1:'+b64e(JSON.stringify(pl));
-function decodeAny(txt){txt=String(txt||'').trim();if(!txt)throw new Error('vacío');const i=txt.indexOf('MFPLAN1:');if(i>=0){const code=txt.slice(i+8).match(/^[A-Za-z0-9+/=\s]+/);return{kind:'plan',data:JSON.parse(b64d(code?code[0]:''))}}const o=JSON.parse(txt);if(o&&o.kind==='mf-plan')return{kind:'plan',data:o.plan};if(o&&o.kind==='mf-backup')return{kind:'backup',data:o.data};if(o&&o.movs)return{kind:'backup',data:o};throw new Error('formato')}
+function decodeAny(txt){txt=String(txt||'').trim();if(!txt)throw new Error('vacío');const lk=/#p0=([A-Za-z0-9_-]+)/.exec(txt);if(lk)return{kind:'plan',data:JSON.parse(b64d(ub64u(lk[1])))};const i=txt.indexOf('MFPLAN1:');if(i>=0){const code=txt.slice(i+8).match(/^[A-Za-z0-9+/=\s]+/);return{kind:'plan',data:JSON.parse(b64d(code?code[0]:''))}}const o=JSON.parse(txt);if(o&&o.kind==='mf-plan')return{kind:'plan',data:o.plan};if(o&&o.kind==='mf-backup')return{kind:'backup',data:o.data};if(o&&o.movs)return{kind:'backup',data:o};throw new Error('formato')}
 function download(name,text){if(framed)return false;try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return true}catch(e){return false}}
 async function copyText(text,what){try{await navigator.clipboard.writeText(text);say(what+' copiado. Pégalo donde quieras.');infoD('Copiado',what+' está en el portapapeles. Pégalo en WhatsApp, en un correo o en tus notas.')}catch(e){dialog({title:'Copia este texto',text:'No he podido copiarlo solo. Mantén pulsado el texto, selecciónalo todo y cópialo.',fields:[{k:'t',type:'textarea',label:what,value:text,ro:true}],ok:'Hecho',cancel:false,focusField:false})}}
 async function shareFile(name,text,title){
@@ -1019,12 +1023,48 @@ async function shareFile(name,text,title){
 }
 const backupText=()=>JSON.stringify({kind:'mf-backup',v:1,date:todayS(),data:st});
 function markBackup(){st.lastBackup=todayS();save()}
+const b64u=x=>x.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ub64u=x=>{x=x.replace(/-/g,'+').replace(/_/g,'/');while(x.length%4)x+='=';return x};
+const planLink=pl=>APP_URL+'#p0='+b64u(b64e(JSON.stringify(pl)));
+function readLinkPlan(h){const m=/^#?p0=([A-Za-z0-9_-]+)/.exec(h||'');if(!m)return null;return sanitizePlan(JSON.parse(b64d(ub64u(m[1]))))}
+function linkMessage(pl,upd){const a=pl.advisor||{};if(upd)return 'Hola'+(pl.client?', '+pl.client:'')+'. Te he actualizado tu plan de ahorro.\n\nAbre este enlace con Safari, toca «Ya tenía la app instalada» y luego «Copiar mi plan». Después entra en la app, ve a Mi plan y pulsa «Pegar plan nuevo»:\n'+planLink(pl)+'\n\nCualquier duda, me dices.'+(a.name?'\n\n'+a.name:'');return 'Hola'+(pl.client?', '+pl.client:'')+'. Te he preparado tu plan de ahorro para que lo tengas siempre en el móvil.\n\nAbre este enlace y sigue los pasos que te salen. Si tienes iPhone, ábrelo con Safari:\n'+planLink(pl)+'\n\nTus datos se quedan solo en tu móvil, nadie más los ve. Cualquier duda, me dices.'+(a.name?'\n\n'+a.name:'')}
+async function applyPlan(pl){
+ const same=st.plan&&st.plan.id===pl.id&&(+st.plan.rev||0)>=(+pl.rev||0);
+ if(same)return'same';
+ if(st.plan&&st.plan.id!==pl.id){if(!(await confirmD('¿Cambiar tu plan?','Ya tienes un plan. ¿Quieres sustituirlo por el que te acaban de enviar? Tus apuntes no se tocan.','Cambiar')))return'kept'}
+ snapshot('antes de recibir un plan');if(st.demo){const k=st;st=fix(blank());st.onboarded=k.onboarded}
+ importPlan(pl,{pots:true,movs:true});if(!st.name&&pl.client)st.name=pl.client;save();return'new';
+}
+async function handleLink(){
+ if(!/^#p[01]=/.test(location.hash))return false;
+ let pl=null;try{pl=readLinkPlan(location.hash)}catch(e){pl=null}
+ if(standalone||framed){try{history.replaceState(null,'','#inicio')}catch(e){}}
+ if(!pl){ui.view=allowed('inicio');render(false);infoD('No he podido abrir el plan','El enlace parece incompleto. Pídele a tu asesor que te lo envíe de nuevo.');return true}
+ render(false);const fresh=(await applyPlan(pl))==='new';
+ ui.arrived=pl;
+ const mobile=isIOS||/Android/i.test(navigator.userAgent);
+ if(!standalone&&!framed&&mobile){ui.view='llegada';render(true);return true}
+ ui.view=allowed('plan');render(true);
+ if(fresh)say((pl.advisor&&pl.advisor.name?pl.advisor.name:'Tu asesor')+' te ha enviado tu plan. Ya lo tienes en Mi plan.');
+ return true;
+}
+function vLlegada(){
+ if(ui.preview)return previewWrap();
+ const pl=st.plan||ui.arrived,a=(pl&&pl.advisor)||{};
+ let h='<section class="onb"><h1 tabindex="-1">Hola'+(pl&&pl.client?', '+esc(pl.client):'')+'</h1><p>'+esc(a.name||'Tu asesor')+' te ha preparado tu plan de ahorro. Para tenerlo siempre en el móvil, instala la app:</p>';
+ h+=isIOS?'<ol class="steps"><li>Toca el botón Compartir de Safari: el cuadrado con una flecha hacia arriba. Si no lo ves, toca antes el icono de Safari para abrir esta página en Safari.</li><li>Elige «Añadir a pantalla de inicio», deja activado «Abrir como app web» y pulsa «Añadir».</li><li>Abre Mis Finanzas desde el icono nuevo. Tu plan ya estará dentro.</li></ol>':'<ol class="steps"><li>Toca el menú de Chrome, los tres puntos de arriba.</li><li>Elige «Instalar aplicación» o «Añadir a pantalla de inicio».</li><li>Abre Mis Finanzas desde el icono nuevo. Tu plan ya estará dentro.</li></ol>';
+ h+='<div class="btns"><button class="pri" data-act="arr-view">Ver mi plan ahora</button></div>';
+ h+='<details><summary>Ya tenía la app instalada</summary><p>Toca «Copiar mi plan», abre la app desde su icono y, en Mi plan, pulsa «Importar» y luego «Pegar lo que has copiado».</p><button data-act="copy-plan">Copiar mi plan</button></details>';
+ return h+'<p class="hint" style="margin-top:16px">Tus datos se guardan solo en este móvil. Nadie más los ve.</p></section>';
+}
 function planMessage(pl,code){const a=pl.advisor||{};return 'Hola'+(pl.client?', '+pl.client:'')+'. Te paso tu plan de ahorro para que lo tengas siempre en el móvil.\n\n1. Abre este enlace en Safari: '+APP_URL+'\n2. Toca Compartir y elige «Añadir a pantalla de inicio». Si tu móvil es Android, ábrelo en Chrome y elige «Instalar aplicación».\n3. Abre la app desde el icono nuevo y sigue los pasos. Cuando te pida el plan, pega este código:\n\n'+code+'\n\nTus datos se quedan solo en tu móvil, nadie más los ve. Cualquier duda, me dices.'+(a.name?'\n\n'+a.name:'')}
 async function sendPlan(c){
- const pl=JSON.parse(JSON.stringify(c));pl.advisor={name:st.adv.name,org:st.adv.org,phone:st.adv.phone,email:st.adv.email};delete pl.example;
+ const upd=!!c.sent;c.rev=Date.now();c.sent=todayS();save();
+ const pl=JSON.parse(JSON.stringify(c));pl.advisor={name:st.adv.name,org:st.adv.org,phone:st.adv.phone,email:st.adv.email};delete pl.example;delete pl.sent;
  const code=planCode(pl),msg=planMessage(pl,code),name='plan-'+normS(pl.client||'cliente').replace(/[^a-z0-9]+/g,'-')+'.json',file=JSON.stringify({kind:'mf-plan',v:1,plan:pl});
  await menu('Enviar el plan de '+(pl.client||'tu cliente'),[
-  {label:'Copiar el mensaje para WhatsApp, con el enlace y el código',v:'msg',run:()=>copyText(msg,'El mensaje')},
+  {label:'Copiar el mensaje para WhatsApp con su enlace',v:'link',run:()=>copyText(linkMessage(pl,upd),'El mensaje')},
+  {label:'Copiar el mensaje con código, por si el enlace falla',v:'msg',run:()=>copyText(msg,'El mensaje')},
   {label:'Compartir el archivo del plan',v:'share',run:()=>{shareFile(name,file,'Plan de ahorro').then(ok=>{if(!ok){say('Compartir no está disponible aquí.');copyText(msg,'El mensaje')}})}}]);
 }
 function importPlan(pl,opts){
@@ -1042,7 +1082,7 @@ function importPlan(pl,opts){
  save();
 }
 async function askImportPlan(){
- const v=await dialog({title:'Importar el plan de tu asesor',text:'Pega el mensaje o el código que te ha enviado, o elige el archivo.',fields:[{k:'code',type:'textarea',label:'Mensaje o código del plan'},{k:'file',type:'file',label:'Elegir archivo'}],ok:'Importar',
+ const v=await dialog({title:'Importar el plan de tu asesor',text:'Pega el mensaje o el código que te ha enviado, o elige el archivo.',fields:[{k:'code',type:'textarea',label:'Mensaje o código del plan'},{k:'_p',type:'paste',label:'Pegar lo que has copiado'},{k:'file',type:'file',label:'Elegir archivo'}],ok:'Importar',
   validate:v=>{try{const r=decodeAny(v.file||v.code);if(r.kind!=='plan')return'Eso es una copia de seguridad, no un plan.'}catch(e){return'No reconozco ese código. Pídele a tu asesor que te lo envíe de nuevo.'}}});
  if(!v)return;
  const r=decodeAny(v.file||v.code);r.data=sanitizePlan(r.data);snapshot('antes de importar un plan');
@@ -1070,6 +1110,9 @@ async function act0(a,ds){
  switch(a){
  case 'undo':{if(!ui.undo)break;const u=ui.undo;ui.undo=null;st=sanitizeState(JSON.parse(u.data));save();say('Deshecho: '+u.label+' vuelve a estar.');render(true);break}
  case 'snap-menu':{const L=snaps();if(!L.length){infoD('Sin copias automáticas','Todavía no hay copias automáticas en este móvil. Se hace una cada día que abres la app y antes de cualquier cambio grande.');break}const v=await menu('Copias automáticas',L.map((x,i)=>({label:cap(fDay(x.d))+', '+(x.r==='diaria'?'copia del día':x.r),v:String(i)})));if(v==null)break;const x=L[+v];if(await confirmD('¿Volver a esta copia?','Tus datos volverán a como estaban: '+fDay(x.d)+', '+(x.r==='diaria'?'copia del día':x.r)+'. Antes guardo una copia de lo que tienes ahora.','Recuperar',true)){const nx=sanitizeState(JSON.parse(x.data));snapshot('antes de recuperar una copia automática');st=nx;st.onboarded=true;save();say('Datos recuperados.');go('inicio')}break}
+ case 'arr-view':ui.preview=st.plan||ui.arrived;render(true);break;
+ case 'plan-paste':{let txt='';try{txt=await navigator.clipboard.readText()}catch(e){askImportPlan();break}let pl=null;try{const r=decodeAny(txt);if(r.kind==='plan')pl=sanitizePlan(r.data)}catch(e){}if(!pl){infoD('No encuentro ningún plan','Lo que has copiado no es un plan. Vuelve al enlace de tu asesor, toca «Ya tenía la app instalada» y luego «Copiar mi plan».');break}const res=await applyPlan(pl);ui.preview=null;go('plan');say(res==='new'?'Plan actualizado.':res==='same'?'Ya tenías este plan al día.':'Has mantenido tu plan.');break}
+ case 'copy-plan':{const pl=st.plan||ui.arrived;if(pl)copyText(planCode(pl),'Tu plan');break}
  case 'nag-later':st.nagUntil=addDays(todayS(),7);save();render(false);break;
  case 'go':go(ds.v);break;
  case 'mode':ui.mode=ds.m;render(false);$('[data-act=mode][data-m='+ui.mode+']').focus();break;
@@ -1206,9 +1249,10 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&window.top===window)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 ui.view=allowed(location.hash.slice(1)||'inicio');
 render(false);
+handleLink().catch(e=>console.error(e));
 if(loadProblem)infoD('No he podido leer tus datos','Los datos guardados en este móvil están dañados. Los he apartado sin borrarlos. Prueba en Ajustes, «Copias automáticas» o «Recuperar una copia».');
 setTimeout(()=>{if(ui.view!=='inicio')return;const msgs=[],L=importantSoon();if(L.length)msgs.push('Recuerda: '+L.map(([d,m])=>movTitle(m)+', '+eur(m.amt)+', '+whenTxt(d)).join('; ')+'.');const w=pendingWrap();if(w)msgs.push('Ya tienes tu resumen de '+wrapName(w)+'.');if(msgs.length)say(msgs.join(' '))},1200);
-window.__mf={snaps,sanitizeState,sanitizePlan,parse,occ,totals,potBal,planCode,sha,monthTax,qEstimate,taxSum,yearTax,st:()=>st,ui};
+window.__mf={planLink,linkMessage,readLinkPlan,snaps,sanitizeState,sanitizePlan,parse,occ,totals,potBal,planCode,sha,monthTax,qEstimate,taxSum,yearTax,st:()=>st,ui};
 }
 </script>
 </body>
